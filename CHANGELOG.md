@@ -1,40 +1,57 @@
 # Changelog
 
-Semua perubahan penting pada Sistem Informasi Kasir dan Manajemen Sablon SFNite Industries dicatat pada berkas ini.
+Catatan perubahan aplikasi ini disusun dari riwayat commit Git lokal. Tanggal dan jam di bawah adalah waktu commit (WIB), sehingga menunjukkan kapan kelompok perubahan dicatat, bukan waktu persis setiap perubahan kecil dibuat.
 
-## [2.0] — 2026-11-22
+## 22 November 2026 — 14:23 WIB (`d2a4744`)
 
-### Added
+### Ditambahkan
 
-- Panduan coding AI untuk eksperimen PRD + Skill ditambahkan pada `AGENTS.md`.
+- `AGENTS.md` sebagai panduan coding AI untuk versi PRD + Skill di Repo 2.
+- Pencatatan pengeluaran operasional dengan keterangan opsional dan lampiran bukti.
+- Ekspor laporan keuangan yang dapat difilter berdasarkan jenis transaksi.
+- Rincian laporan penjualan untuk order, item, dan pembayaran.
+- Pengelolaan jenis barang dan variannya melalui kategori yang dapat diatur.
 
-- Pencatatan pengeluaran operasional oleh pengguna yang berwenang, dengan keterangan opsional dan bukti gambar/PDF.
-- Pengambilan foto bukti pengeluaran menggunakan kamera perangkat yang didukung browser.
-- Pengelolaan kategori jenis barang dan variasi produk.
-- Filter jenis transaksi keuangan dan ekspor laporan yang mengikuti filter.
-- Laporan penjualan dengan detail order, item, dan pembayaran.
+### Diubah
 
-### Changed
+- Form transaksi kasir diperjelas dengan petunjuk pemilihan barang dan spesifikasi.
+- Nota dan total pesanan diselaraskan dengan rincian order.
+- Pengelolaan DP mendukung input nominal maupun persentase. Batas minimal 60% dan maksimal 100% mengikuti SOP yang disampaikan pemilik.
+- Penukaran poin dapat dilakukan sebagian dan sisa poin tetap tersimpan.
+- Poin transaksi dan riwayat poin dihubungkan dengan pembayaran order sesuai aturan program member.
+- Stok disesuaikan dengan perubahan item pada keranjang dan order.
 
-- DP dapat dimasukkan berdasarkan nominal atau persentase, dengan batas 60–100% sesuai SOP usaha.
-- Nota menampilkan rincian layanan dan pesanan serta mengikuti total order.
-- Penukaran poin dapat dilakukan sebagian; sisa poin tetap tersimpan.
-- Poin transaksi diberikan setelah order lunas sesuai pengaturan poin.
-- Alur transaksi menampilkan petunjuk pemilihan barang dan spesifikasi dengan lebih jelas.
+## 11 Oktober 2026 — 10:45–14:03 WIB (`a383464`, `f389417`, `0f2c6a8`)
 
-### Fixed
+### Ditambahkan
 
-- Perhitungan total nota diselaraskan dengan rincian order.
-- Penyesuaian stok dilakukan saat item masuk keranjang dan dikembalikan atau diperbarui ketika keranjang diubah atau dibatalkan.
-- Validasi pembayaran dan status lunas/piutang diperjelas.
+- Hak akses Kasir dan pembatasan akses berdasarkan peran pengguna.
+- Tampilan data piutang untuk membantu kasir meninjau order yang belum lunas.
+- Pengingat pembayaran melalui WhatsApp.
+- Dukungan lokasi barang sebagai teks yang dapat diatur.
 
-## [1.0] — Prototipe awal
+### Diubah
 
-### Added
+- Alur transaksi kasir dan barang masuk diperbarui agar perubahan jumlah tercermin pada stok.
+- Transaksi dapat menggabungkan barang dan jasa sablon dalam satu order.
+- Rincian order menyimpan nama produk untuk ditampilkan pada data pesanan dan nota.
+- Rekap penjualan dan nota diperbarui, termasuk dukungan nomor WhatsApp pelanggan.
 
-- Login dan hak akses Admin/Kasir.
-- Pengelolaan barang, barang masuk, dan stok.
-- Transaksi barang dan jasa sablon serta pencatatan order.
-- Pembayaran, piutang, dan nota.
-- Data member dan poin.
-- Keuangan dan laporan operasional.
+## 10 Oktober 2026 — 22:51 WIB (`72c87db`)
+
+### Diubah
+
+- Antarmuka utama dan halaman dashboard diperbarui.
+- Alur transaksi, pengelolaan barang, jenis barang, barang masuk, dan keuangan disempurnakan.
+- Halaman laporan penjualan, piutang, pelanggan, dan barang terjual diperbarui.
+- Pengelolaan member, penukaran poin, pengaturan poin, pengguna, dan login disesuaikan.
+- Data demo dan seeder diperbarui untuk mendukung pengembangan serta pemeriksaan alur aplikasi.
+
+## 21 April 2026 — Proyek SFNite dicatat (`aa2b57a`)
+
+- Proyek Sistem Informasi Kasir dan Manajemen Sablon SFNite Industries mulai dicatat dalam riwayat Git.
+- Fitur yang sudah ada pada versi awal menjadi dasar pengembangan berikutnya.
+
+## 4 Februari 2026 — Riwayat repositori awal (`c699999f`)
+
+- Riwayat Git lokal dimulai. Commit ini mendahului commit proyek SFNite Industries.
