@@ -1,345 +1,248 @@
-# PRODUCT REQUIREMENTS DOCUMENT (PRD)
-
-**Produk:** Sistem Informasi Kasir dan Manajemen Sablon SFNite Industries
-**Versi terbaru:** 2.0
-**Status:** Prototipe untuk penelitian
-**Mode implementasi:** PRD + Skill
-**Instruksi AI:** lihat `AGENTS.md`.
-**Jenis Produk:** Aplikasi web operasional usaha konveksi dan sablon
-
-## Riwayat Versi PRD
-
-Dokumen ini memuat dua versi kebutuhan produk agar perbedaan antara prototipe awal dan prototipe setelah masukan pengguna terlihat jelas.
-
-| Versi | Cakupan | Status |
-| --- | --- | --- |
-| **1.0 — Prototipe awal** | Kebutuhan dan fungsi inti sebelum masukan evaluasi diterapkan. | Baseline sebelum revisi |
-| **2.0 — Prototipe hasil revisi** | Kebutuhan setelah perbaikan alur pesanan, DP, stok, poin, pengeluaran, dan laporan. | Versi terbaru; rinciannya ada pada PRD di bawah |
-
-## PRD Versi 1.0 — Prototipe Awal
-
-### Product Overview
-
-Prototipe awal ditujukan untuk membantu SFNite Industries mengelola barang, stok, transaksi kasir, pembayaran, member, dan laporan melalui aplikasi web. Pengguna utamanya adalah Admin/Pemilik dan Kasir.
-
-### Masalah Pengguna
-
-- Pencatatan barang, transaksi, dan pembayaran perlu disatukan.
-- Kasir membutuhkan cara untuk membuat pesanan barang atau jasa sablon dan mencatat pembayaran.
-- Pemilik membutuhkan informasi stok, penjualan, dan piutang.
-- Data member dan keuangan perlu dapat dikelola melalui sistem.
-
-### Tujuan Produk
-
-- Menyediakan katalog barang dan pencatatan barang masuk.
-- Mendukung pembuatan pesanan serta pencatatan pembayaran.
-- Membantu Admin memantau member, laporan penjualan, dan keuangan.
-
-### Kebutuhan Fungsional Baseline
-
-1. Pengguna login sebagai Admin atau Kasir dengan akses sesuai peran.
-2. Admin mengelola data barang dan variasi; barang masuk dicatat agar stok bertambah.
-3. Kasir membuat pesanan barang dan/atau jasa sablon, mengisi jumlah, dan menyimpan order.
-4. Sistem mencatat pembayaran dan menampilkan status lunas atau belum lunas serta sisa piutang.
-5. Sistem menyediakan nota pesanan, data member/poin, serta halaman laporan dan keuangan.
-
-### Kondisi Awal yang Menjadi Masukan Revisi
-
-Catatan evaluasi dan permintaan lanjutan menunjukkan beberapa bagian prototipe awal perlu diperjelas atau dilengkapi: rincian dan total pada nota belum selalu sesuai dengan pesanan; nota perlu mencantumkan jenis layanan dan spesifikasi; pengaturan DP awal menampilkan acuan 50%; pilihan barang dan variasinya membingungkan; pencatatan pengeluaran belum mudah ditemukan sebagai alur Kasir; dan ekspor laporan masih terlalu sederhana. Pengelolaan saldo poin yang ditukar sebagian serta informasi sisa poin juga perlu diperjelas.
-
-Versi 1.0 adalah baseline historis sebelum masukan tersebut diterapkan. Daftar di atas tidak menyatakan bahwa semua modul inti sudah sempurna atau telah digunakan penuh dalam operasional.
-
-## PRD Versi 2.0 — Prototipe Hasil Revisi
-
-Versi ini mencakup kebutuhan dan perilaku prototipe setelah revisi yang dibahas bersama pengguna. Bagian 1–13 berikut adalah spesifikasi versi 2.0.
-
-### 1. Product Overview
-
-### 1.1 Latar Belakang
-
-SFNite Industries membutuhkan pencatatan yang saling terhubung untuk barang dan stok, pesanan, pembayaran, piutang, member, serta keuangan. Pencatatan yang tersebar dapat menyulitkan kasir memeriksa ketersediaan barang, menghitung tagihan, dan mengetahui sisa pembayaran. Pemilik juga membutuhkan informasi transaksi dan laporan yang dapat ditinjau berdasarkan data pada sistem.
-
-Prototipe ini menggabungkan alur tersebut dalam satu aplikasi web dengan akses Admin/Pemilik dan Kasir. Kebutuhan dan perilaku yang dijelaskan pada PRD ini merujuk pada fitur prototipe yang telah dibangun. Prototipe dicoba oleh P1 (pemilik) dan K1 (kasir) dalam satu iterasi evaluasi; wawancara evaluasi dilakukan pada 12 November 2026.
-
-### 1.2 Product Vision
-
-Menyediakan sistem terpusat yang membantu SFNite Industries mengelola stok, pesanan sablon, pembayaran, pelanggan, dan arus keuangan dengan alur yang mudah dipahami oleh Admin dan Kasir.
-
-### 1.3 Target Pengguna
-
-- **Admin/Pemilik (P1):** mengelola data utama usaha, pengguna, pengaturan member, pesanan, serta memantau laporan.
-- **Kasir (K1):** melayani transaksi, memilih barang dan spesifikasi, mencatat pembayaran, memantau piutang, serta mencatat pengeluaran operasional.
-
-### 2. User Problem
-
-Kebutuhan yang ditangani sistem meliputi:
-
-- Stok perlu dicatat agar barang masuk dan barang yang dipesan dapat dipantau.
-- Kasir perlu menggabungkan barang dan jasa sablon serta melihat rincian dan total pesanan dalam satu alur.
-- DP, pembayaran berikutnya, dan sisa piutang perlu dicatat agar status tagihan mudah diketahui.
-- Nota perlu menampilkan jenis layanan dan rincian pesanan.
-- Poin member dan penukarannya perlu mengikuti pengaturan yang berlaku.
-- Pengeluaran usaha seperti pembelian bahan dan biaya operasional perlu masuk ke catatan keuangan.
-- Data penjualan dan keuangan perlu dapat difilter dan diekspor untuk ditinjau.
-
-### Problem Statement
-
-Admin dan Kasir SFNite Industries membutuhkan aplikasi terpusat untuk mencatat stok, pesanan, pembayaran, member, dan keuangan agar proses transaksi dapat diikuti serta informasi operasional lebih mudah dipantau.
-
-### 3. User Persona
-
-### Persona 1 — Pemilik/Admin (P1)
-
-**Peran:** Pemilik usaha dan pengelola sistem.
-**Karakteristik:** Menentukan data barang, variasi, dan aturan operasional; memerlukan ringkasan transaksi dan laporan.
-**Goals:** Mengelola data usaha, memahami penjualan dan piutang, serta memastikan aturan member dan DP diterapkan.
-**Pain Points:** Informasi operasional perlu tercatat dan dapat ditinjau dari satu tempat.
-
-### Persona 2 — Kasir (K1)
-
-**Peran:** Pegawai yang melayani pelanggan dan transaksi.
-**Karakteristik:** Memilih barang sesuai stok, mengisi spesifikasi pesanan, menerima DP atau pembayaran lanjutan, dan mencatat pengeluaran.
-**Goals:** Membuat pesanan dan nota dengan benar, mengetahui sisa tagihan, serta menyelesaikan transaksi melalui langkah yang jelas.
-**Pain Points:** Pilihan barang dan spesifikasi harus mudah dipahami; total pesanan dan pembayaran harus terlihat sebelum disimpan.
-
-### 4. Product Goals
-
-- Memusatkan pengelolaan barang, stok, pesanan, pembayaran, dan keuangan.
-- Membantu Kasir membuat pesanan barang dan jasa sablon beserta nota yang rinci.
-- Mencatat pembayaran bertahap dan memperbarui status piutang secara konsisten.
-- Mendukung pengelolaan poin member dan penukaran poin sebagai potongan pesanan.
-- Menyediakan laporan dan ekspor yang dapat disaring sesuai kebutuhan.
-
-### Success Metrics / Indikator Penerimaan Awal
-
-| Indikator | Target awal |
-| --- | --- |
-| Pesanan tersimpan dengan total dan rincian yang dapat ditampilkan pada nota | Seluruh pesanan baru |
-| Pembayaran sebagian memperbarui sisa piutang | Seluruh transaksi pembayaran valid |
-| Pembayaran pelunasan mengubah status menjadi Lunas | Seluruh transaksi pelunasan valid |
-| Ekspor laporan mengikuti filter yang dipilih | Seluruh ekspor dengan filter aktif |
-| Pengguna dapat menyelesaikan alur utama berdasarkan hak akses | Admin dan Kasir sesuai peran |
-
-Indikator tersebut merupakan kriteria fungsional prototipe, bukan hasil pengukuran penggunaan jangka panjang. Pengujian fungsional yang dicatat dalam penelitian dilakukan pada 17 November 2026.
-
-### 5. Functional Requirements
-
-### FR-01: Login dan Hak Akses
-
-- Sistem mewajibkan pengguna login menggunakan email dan kata sandi.
-- Jika kredensial tidak valid, sistem menampilkan pesan kesalahan dan tetap berada pada halaman login.
-- Sistem mengarahkan Admin dan Kasir ke halaman awal sesuai perannya.
-- Sistem membatasi akses pengelolaan data dan pengaturan berdasarkan peran.
-
-### FR-02: Pengelolaan Barang dan Variasi
-
-- Admin dapat menambah, melihat, mengubah, dan menghapus data barang serta data variasi.
-- Variasi yang tersedia mencakup jenis barang, gramasi, bahan cotton, tinta, ukuran, dan warna; kategori variasi tambahan dapat dikelola melalui master data yang disediakan aplikasi.
-- Kasir memilih barang dan pilihan spesifikasi yang telah disiapkan pada sistem.
-
-### FR-03: Barang Masuk dan Stok
-
-- Pengguna dengan akses dapat mencatat barang masuk beserta barang, jumlah, harga modal, tanggal, dan keterangan yang diperlukan.
-- Data barang masuk yang valid menambah stok barang.
-- Penerimaan yang dicatat sebagai pembelian dan memiliki nilai biaya membuat catatan pengeluaran pembelian pada keuangan secara otomatis.
-- Pada transaksi pesanan, stok dikurangi saat barang ditambahkan ke keranjang. Perubahan atau reset keranjang menyesuaikan kembali reservasi stok. Setelah pesanan disimpan, stok tetap berkurang sesuai barang yang dipesan.
-
-### FR-04: Transaksi Pesanan dan Nota
-
-- Kasir dapat membuat pesanan dari barang yang tersedia di stok dan menambahkan jasa sablon bila diperlukan.
-- Rincian barang mendukung kuantitas per ukuran serta pilihan spesifikasi yang tersedia.
-- Sistem menghitung harga barang, biaya jasa, diskon, dan total pesanan.
-- Nota menampilkan jenis layanan, nama item, spesifikasi pesanan yang tersedia, kuantitas, serta ringkasan nilai transaksi dan pembayaran.
-- Pesanan baru disimpan dengan status pembayaran yang sesuai.
-
-### FR-05: DP, Pembayaran, dan Piutang
-
-- Nominal DP dan persentase DP saling menghitung berdasarkan total setelah diskon.
-- DP harus minimal 60% dan maksimal 100% dari total pesanan, mengikuti SOP yang disampaikan pemilik.
-- Kasir dapat mencatat pembayaran sebagian maupun pelunasan.
-- Nominal pembayaran harus valid dan tidak boleh melebihi sisa tagihan.
-- Pembayaran sebagian memperbarui sisa piutang dan status tetap Belum Lunas. Jika sisa tagihan menjadi nol, status berubah menjadi Lunas.
-- Pesanan lunas tetap tersimpan pada riwayat order; daftar piutang berisi pesanan dengan sisa tagihan.
-- Kasir dapat memulai pengiriman pengingat piutang melalui WhatsApp dengan nomor tujuan. Pengiriman memerlukan tindakan pengguna.
-
-### FR-06: Member dan Poin
-
-- Pengguna dengan hak akses dapat melihat dan mengelola data member sesuai perannya.
-- Admin dapat mengatur ketentuan perolehan dan konversi poin.
-- Poin dapat ditukarkan sebagian sebagai potongan pada pesanan; sisa poin tetap tersimpan untuk penukaran selanjutnya.
-- Sistem menambahkan poin transaksi secara otomatis ketika pesanan lunas sesuai aturan poin yang aktif.
-- Riwayat poin mencatat aktivitas perolehan dan penukaran.
-
-### FR-07: Keuangan dan Bukti Pengeluaran
-
-- Admin dan Kasir berwenang dapat mencatat pemasukan dan pengeluaran.
-- Catatan pengeluaran memiliki nominal dan tanggal serta mendukung keterangan opsional.
-- Pengguna dapat melampirkan bukti berupa gambar atau PDF, atau mengambil gambar melalui kamera perangkat yang didukung browser.
-- Bukti transaksi diakses melalui aplikasi oleh pengguna yang berwenang.
-- Pengguna dapat mencari dan memfilter catatan berdasarkan jenis pemasukan atau pengeluaran.
-- Ekspor Excel keuangan mengikuti filter yang aktif sehingga data pemasukan dan pengeluaran dapat diekspor terpisah.
-
-### FR-08: Laporan Operasional
-
-- Sistem menyediakan rekap penjualan dengan filter periode tanggal, pelanggan, jenis pesanan, status pembayaran, dan metode pembayaran.
-- Ringkasan menampilkan jumlah order, kuantitas, omzet, diskon, DP, dan piutang.
-- Sistem menyediakan informasi pendukung seperti piutang, barang terjual, dan pelanggan.
-- Ekspor Excel berisi lembar ringkasan pesanan, detail item, dan detail pembayaran. Laporan juga dapat diunduh sebagai PDF.
-
-### 6. Non-Functional Requirements
-
-### NFR-01: Usability
-
-- Label dan petunjuk form menggunakan istilah yang dikenal Admin dan Kasir.
-- Total, DP, diskon, pembayaran, dan sisa tagihan harus mudah dikenali pada alur transaksi.
-- Nominal rupiah ditampilkan dengan pemisah ribuan pada antarmuka yang mendukung format tersebut.
-
-### NFR-02: Responsive
-
-- Halaman dapat digunakan pada desktop dan menyesuaikan tampilan pada perangkat dengan layar lebih kecil.
-- Pengambilan foto bergantung pada dukungan kamera, izin perangkat, dan browser.
-
-### NFR-03: Reliability dan Data Integrity
-
-- Data transaksi disimpan secara persisten.
-- Perubahan stok, validasi pembayaran, batas DP, dan status piutang diproses dengan validasi sisi server.
-- Kegagalan validasi harus mempertahankan data form yang relevan agar dapat diperbaiki pengguna.
-
-### NFR-04: Security
-
-- Akses ke halaman dan tindakan dibatasi melalui autentikasi dan peran pengguna.
-- Bukti pengeluaran disimpan sebagai berkas privat dan ditampilkan melalui endpoint aplikasi yang memerlukan akses.
-- Kredensial dan data sensitif tidak boleh dicantumkan di repositori.
-
-### 7. Business Rules
-
-1. Pengguna harus login sebelum mengakses fungsi aplikasi.
-2. Data master barang dan variasi dikelola Admin; Kasir memilih data yang tersedia.
-3. Jumlah barang masuk harus valid dan minimal satu unit.
-4. Barang pesanan harus tersedia pada katalog/stok dan jumlah pesanan tidak boleh melebihi stok yang tersedia.
-5. Stok direservasi ketika barang ditambahkan ke keranjang dan disesuaikan saat keranjang diubah atau dibatalkan.
-6. DP harus berada pada rentang 60–100% dari total setelah diskon.
-7. Pembayaran lanjutan tidak boleh melebihi sisa tagihan.
-8. Status pesanan menjadi Lunas jika seluruh tagihan telah dibayar; jika masih ada sisa, status tetap Belum Lunas.
-9. Poin transaksi diberikan setelah pesanan lunas dan mengikuti konfigurasi poin yang aktif.
-10. Penukaran poin tidak boleh melebihi saldo member; sisa poin tetap menjadi saldo.
-11. Catatan pengeluaran dapat menyertakan keterangan dan bukti secara opsional.
-12. Pengeluaran pembelian yang berasal dari barang masuk disinkronkan ke catatan keuangan agar tidak perlu dicatat ulang.
-13. Ekspor keuangan dan laporan menggunakan kriteria filter yang dipilih pengguna.
-
-### 8. User Stories
-
-- **US-01 — Mencatat barang masuk:** Sebagai Admin atau Kasir berwenang, saya ingin mencatat barang masuk agar stok bertambah sesuai penerimaan.
-- **US-02 — Membuat pesanan:** Sebagai Kasir, saya ingin memilih barang, spesifikasi, ukuran, jumlah, dan jasa sablon agar pesanan pelanggan tercatat lengkap.
-- **US-03 — Menentukan DP:** Sebagai Kasir, saya ingin mengisi nominal atau persentase DP agar nilai lainnya dihitung otomatis sesuai SOP.
-- **US-04 — Mencatat pembayaran:** Sebagai Kasir, saya ingin menerima pembayaran sebagian atau pelunasan agar sisa piutang dan status order diperbarui.
-- **US-05 — Mencetak nota:** Sebagai Kasir, saya ingin nota memuat jenis layanan dan rincian pesanan agar pelanggan memperoleh bukti transaksi yang jelas.
-- **US-06 — Menukar poin:** Sebagai Kasir, saya ingin menukarkan sebagian poin member agar potongan diterapkan dan saldo sisanya tetap tersedia.
-- **US-07 — Mencatat pengeluaran:** Sebagai Kasir, saya ingin mencatat pengeluaran dan melampirkan bukti agar biaya usaha terdokumentasi.
-- **US-08 — Meninjau laporan:** Sebagai Admin, saya ingin memfilter dan mengekspor laporan agar dapat meninjau transaksi sesuai periode atau jenis data.
-
-### 9. Scope
-
-### In Scope
-
-- Login dan hak akses Admin/Kasir.
-- Pengelolaan barang dan master variasi.
-- Pencatatan barang masuk dan perubahan stok.
-- Transaksi barang dan jasa sablon, perhitungan total, DP, serta pembuatan nota.
-- Pembayaran bertahap, pelunasan, dan pemantauan piutang.
-- Data member, saldo dan riwayat poin, serta penukaran poin sebagai potongan.
-- Pencatatan pemasukan dan pengeluaran beserta bukti opsional.
-- Filter dan ekspor laporan keuangan serta penjualan.
-
-### Out of Scope
-
-- Integrasi otomatis dengan sistem akuntansi atau perbankan.
-- Pengiriman pengingat WhatsApp otomatis tanpa tindakan pengguna.
-- Rekonsiliasi otomatis stok sistem dengan stok fisik.
-- Aplikasi native Android/iOS.
-- Integrasi otomatis dengan marketplace atau layanan eksternal lain.
-
-### 10. Assumptions & Dependencies
-
-### Assumptions
-
-- Admin menyiapkan katalog dan variasi yang digunakan Kasir.
-- Kasir memasukkan data pelanggan dan spesifikasi pesanan berdasarkan informasi yang diterima.
-- Pengguna memiliki perangkat dan koneksi yang dapat mengakses aplikasi web.
-- Aturan DP 60–100% mengikuti SOP usaha yang disampaikan pemilik.
-- Poin transaksi mengikuti pengaturan yang tersimpan dan baru ditambahkan setelah pesanan lunas.
-- Stok pada sistem belum sepenuhnya sama dengan kondisi fisik karena rekonsiliasi stok awal belum dilakukan untuk seluruh barang.
-
-### Dependencies
-
-- PHP dan Laravel untuk menjalankan aplikasi.
-- MySQL untuk menyimpan data transaksi dan master.
-- Penyimpanan privat Laravel untuk bukti pengeluaran.
-- Browser yang mendukung akses kamera dan izin perangkat jika pengguna ingin mengambil foto bukti langsung.
-- Paket ekspor Excel dan PDF yang tercantum pada dependensi proyek.
-
-### 11. Expected Deliverables
-
-- Aplikasi web dengan halaman login dan navigasi sesuai peran.
-- Halaman pengelolaan barang, variasi, barang masuk, dan stok.
-- Form transaksi pesanan dan nota.
-- Alur DP, pembayaran, pelunasan, serta pemantauan piutang.
-- Halaman member, pengaturan poin, dan riwayat poin.
-- Form dan riwayat keuangan dengan unggah bukti pengeluaran.
-- Halaman laporan serta fitur ekspor Excel/PDF.
-- Kode sumber, migrasi database, dan dokumentasi proyek.
-
-### 12. Product Acceptance Criteria
-
-Produk memenuhi kebutuhan fungsional prototipe apabila:
-
-- Admin dan Kasir dapat login, dan akses menu mengikuti perannya.
-- Barang dan variasi yang disiapkan Admin dapat dipilih pada transaksi.
-- Barang masuk valid menambah stok; barang pesanan mengurangi stok sesuai jumlah yang direservasi.
-- Total pesanan dihitung dari rincian barang, jasa, dan diskon.
-- Nominal DP dan persentasenya saling menyesuaikan serta dibatasi pada 60–100% dari total.
-- Nota menampilkan jenis layanan, rincian barang/spesifikasi, dan ringkasan pembayaran.
-- Pembayaran sebagian memperbarui piutang tanpa mengubah status menjadi Lunas; pembayaran penuh mengubah status menjadi Lunas.
-- Poin dapat diperoleh setelah pesanan lunas dan ditukar sebagian sesuai pengaturan.
-- Catatan pengeluaran dapat disimpan dengan keterangan dan bukti opsional.
-- Filter laporan diterapkan pada data yang ditampilkan dan pada ekspor.
-
-Pada pengujian fungsional yang dicatat, 14 skenario dinyatakan sesuai kebutuhan. Evaluasi pengguna prototipe dilakukan dalam satu iterasi bersama P1 dan K1 pada 12 November 2026. Prototipe belum sepenuhnya dipakai untuk operasional harian; data stok perlu direkonsiliasi dengan persediaan fisik sebelum dijadikan acuan penuh.
-
-### 13. Teknologi dan Menjalankan Aplikasi
-
-Lingkungan pengembangan/pengujian yang digunakan: PHP 8.5.3, Laravel 12.19.3, dan MySQL 8.0.40. Composer mendeklarasikan kompatibilitas PHP `^8.2` dan Laravel `^12.0`.
-
-```bash
-composer install
-cp .env.example .env
-php artisan key:generate
-```
-
-Atur koneksi MySQL pada `.env`, lalu jalankan migrasi dan server lokal:
-
-```bash
-php artisan migrate
-php artisan serve
-```
-
-Pastikan penyimpanan Laravel telah dikonfigurasi untuk fitur unggah bukti. Jangan memasukkan kredensial, kata sandi, atau bukti transaksi pelanggan ke repositori.
-
-### 14. UX Skill, Website, dan Isi Repository
-
-Website prototipe: [https://sfinate.umadev.online](https://sfinate.umadev.online).
-
-Repository ini memuat PRD, kriteria penerimaan, panduan coding AI, spesifikasi UX, serta source code PHP/Laravel. Skema dan perubahan database tersedia pada `database/migrations/`, sedangkan data awal tersedia pada `database/seeders/`.
+PRODUCT REQUIREMENTS DOCUMENT (PRD)
+
+
+Produk: Sistem Informasi Kasir dan Manajemen Sablon SFNite Industries
+Versi: 2.0
+Status: Draft — prototipe hasil revisi
+Jenis Produk: Aplikasi web untuk pengelolaan kasir, stok, pesanan sablon, pembayaran, member, keuangan, dan laporan
+1. Product Overview
+1.1 Latar Belakang
+SFNite Industries menjalankan penjualan barang konveksi dan jasa sablon custom. Sebelum sistem dikembangkan, pencatatan transaksi dan stok menggunakan spreadsheet, nota dibuat secara terpisah, serta informasi pesanan dan piutang dicari dari berkas yang berbeda. Kondisi tersebut menyulitkan pencarian informasi dan membuat pencatatan berisiko terlambat atau tidak konsisten.
+Sistem informasi kasir dan manajemen sablon berbasis web dikembangkan untuk menghubungkan pengelolaan barang, transaksi, pelanggan/member, pembayaran, piutang, keuangan, dan laporan dalam satu aplikasi. Sistem digunakan oleh Admin/Pemilik dan Kasir dengan hak akses masing-masing.
+Prototipe dievaluasi bersama pemilik (P1) dan pegawai kasir (K1) dalam satu iterasi pada 12 November 2026. Pengujian fungsional dilakukan pada 17 November 2026.
+1.2 Product Vision
+Menyediakan sistem terpusat yang membantu Admin dan Kasir SFNite Industries mengelola barang, pesanan sablon, pembayaran, pelanggan, dan keuangan dengan data yang lebih mudah dicatat dan ditemukan.
+1.3 Target Pengguna
+Admin/Pemilik (P1): mengelola data utama barang, variasi, pengguna, pengaturan, dan laporan.
+Kasir (K1): melihat barang yang tersedia, mencatat barang masuk, membuat pesanan, mencatat pembayaran, memantau piutang, serta mencatat pengeluaran.
+2. User Problem
+Permasalahan yang menjadi dasar pengembangan sistem:
+Data transaksi, stok, dan keuangan sebelumnya dicatat pada media yang terpisah.
+Kasir membutuhkan alur untuk mencatat pesanan barang dan jasa sablon dalam satu order.
+Informasi pembayaran dan sisa piutang perlu mudah ditemukan.
+Nota perlu memuat total yang sesuai dengan pesanan serta rincian layanan dan item.
+Pencatatan member, saldo poin, dan penukaran poin perlu mengikuti pengaturan.
+Pengeluaran usaha perlu dicatat dan dapat dilengkapi dengan bukti.
+Stok sistem perlu dikelola agar dapat dibandingkan dengan stok fisik.
+Problem Statement
+Admin dan Kasir SFNite Industries membutuhkan sistem terintegrasi untuk mengelola barang, stok, transaksi barang dan jasa sablon, pembayaran, piutang, member, serta keuangan agar informasi operasional lebih terstruktur dan mudah dicari.
+3. User Persona
+Persona 1 — Admin/Pemilik (P1)
+Peran: Pemilik usaha dan pengelola data utama.
+Goals:
+Memantau pesanan, pembayaran, stok, dan laporan.
+Mengatur barang, variasi, pengguna, dan aturan poin.
+Memastikan data transaksi usaha tersimpan dalam sistem.
+Pain Points:
+Data sebelumnya tersebar pada spreadsheet dan catatan terpisah.
+Stok terkadang tidak sesuai dengan kondisi gudang.
+Informasi transaksi dan laporan perlu diperbarui serta dicari dari beberapa sumber.
+Persona 2 — Kasir (K1)
+Peran: Pegawai yang melayani pelanggan dan transaksi.
+Goals:
+Membuat pesanan barang dan jasa sablon dengan rincian yang benar.
+Melihat total, DP, pembayaran, dan sisa tagihan.
+Mencatat pembayaran dan pengeluaran.
+Menemukan data order dan piutang dengan mudah.
+Pain Points:
+Pelayanan dan pembuatan nota dapat menyulitkan ketika kondisi ramai.
+Pilihan barang atau spesifikasi yang kurang jelas dapat membingungkan.
+Kasir masih melakukan sebagian pembukuan di buku dan dapat membutuhkan konfirmasi pemilik untuk harga jasa sablon manual.
+4. Product Goals
+Produk memiliki tujuan sebagai berikut:
+Memusatkan pengelolaan barang, stok, transaksi, pembayaran, dan keuangan.
+Mendukung transaksi barang serta jasa sablon dalam satu order.
+Menghitung total pesanan dan DP secara otomatis.
+Memperbarui status pembayaran dan sisa piutang berdasarkan pembayaran.
+Mengelola member, saldo poin, dan penukaran poin.
+Menyediakan nota yang memuat rincian transaksi.
+Menyediakan laporan yang dapat difilter dan diekspor.
+Success Metrics
+Indikator
+Target/Kriteria
+Skenario Black Box Testing yang sesuai
+Seluruh 14 skenario pada Tabel 4.3 dinyatakan sesuai
+DP pesanan
+Nominal dan persentase saling menyesuaikan dalam batas 60–100%
+Pembayaran sebagian
+Pembayaran tersimpan, sisa piutang berkurang, status tetap belum lunas
+Pelunasan
+Sisa piutang menjadi nol dan status menjadi Lunas
+Nota
+Rincian dan total nota sesuai data order
+Ekspor laporan
+File mengikuti filter yang dipilih pengguna
+
+Hasil pengujian pada laporan penelitian mencatat 14 dari 14 skenario Black Box Testing sesuai. Efisiensi operasional dianalisis secara deskriptif dan tidak diukur dalam persentase.
+5. Functional Requirements
+FR-01: Login dan Hak Akses
+Sistem harus menyediakan login menggunakan email dan kata sandi.
+Sistem mengarahkan Admin ke Dashboard dan Kasir ke Data Orderan setelah login berhasil.
+Sistem menampilkan pesan kesalahan jika kredensial tidak valid.
+Sistem membatasi fungsi berdasarkan peran pengguna.
+FR-02: Pengelolaan Barang dan Variasi
+Admin dapat menambah, melihat, mengubah, dan menghapus data barang serta variasi yang digunakan pada transaksi.
+Variasi dapat mencakup jenis barang, gramasi, bahan cotton, tinta, ukuran, warna, dan kategori variasi lain yang tersedia.
+Kasir dapat melihat dan memilih barang serta variasi yang tersedia untuk transaksi.
+FR-03: Barang Masuk dan Stok
+Pengguna yang berwenang dapat mencatat barang masuk, jumlah, harga modal, supplier, tanggal, dan keterangan.
+Jumlah barang masuk minimal satu.
+Data barang masuk yang valid menambah stok.
+Barang masuk berjenis pembelian dengan harga modal mencatat pengeluaran pembelian pada keuangan.
+Pada transaksi pesanan, stok disesuaikan saat barang ditambahkan ke keranjang dan diperbarui kembali apabila isi keranjang diubah atau dibatalkan.
+FR-04: Transaksi Barang dan Jasa Sablon
+Kasir dapat memilih barang, spesifikasi, ukuran, dan jumlah pesanan.
+Kasir dapat menambahkan jasa sablon jika diperlukan.
+Sistem menghitung harga barang, biaya jasa sablon, diskon, dan total pesanan.
+Sistem menyimpan order beserta rincian barang dan jasa.
+FR-05: DP, Pembayaran, dan Piutang
+Nominal DP dan persentase DP saling menghitung berdasarkan total setelah diskon.
+DP harus berada pada rentang 60–100% dari total pesanan sesuai SOP usaha.
+Sistem mendukung pembayaran sebagian maupun pelunasan.
+Pembayaran tidak boleh melebihi sisa tagihan.
+Pembayaran sebagian memperbarui sisa piutang dan status tetap Belum Lunas.
+Pelunasan membuat sisa piutang menjadi nol dan status order menjadi Lunas.
+Order lunas tetap tersimpan dalam riwayat transaksi.
+FR-06: Nota
+Nota harus memuat jenis layanan dan rincian pesanan.
+Rincian dapat memuat nama item, spesifikasi yang tersedia, ukuran, kuantitas, serta biaya.
+Total nota harus sesuai dengan total order yang tersimpan.
+Nota order dapat dibuka atau diunduh sebagai PDF.
+FR-07: Member dan Poin
+Sistem menyimpan data member dan saldo poin.
+Admin dapat mengelola pengaturan poin.
+Kasir dapat menghubungkan member ke order dan menukarkan poin sesuai hak akses.
+Penukaran sebagian poin mengurangi poin yang digunakan dan mempertahankan sisa saldo.
+Nilai potongan mengikuti pengaturan konversi poin.
+Poin transaksi ditambahkan setelah order lunas sesuai aturan poin yang aktif.
+Sistem menyediakan riwayat perolehan dan penukaran poin.
+FR-08: Keuangan dan Pengeluaran
+Admin dan Kasir yang berwenang dapat melihat catatan keuangan dan mencatat pengeluaran.
+Pengeluaran memiliki nominal dan tanggal serta dapat dilengkapi keterangan opsional.
+Pengguna dapat mengunggah bukti berupa gambar atau PDF.
+Pengguna dapat mengambil foto melalui kamera jika perangkat, browser, dan izin mendukung.
+Pengeluaran pembelian yang berasal dari barang masuk tercatat otomatis.
+Riwayat keuangan dapat dicari dan difilter berdasarkan jenis transaksi.
+Ekspor keuangan mengikuti filter aktif sehingga pemasukan dan pengeluaran dapat diekspor secara terpisah.
+FR-09: Laporan Operasional
+Sistem menyediakan rekap penjualan yang dapat difilter berdasarkan periode, pelanggan, jenis pesanan, status pembayaran, dan metode pembayaran.
+Ringkasan dapat memuat jumlah order, jumlah item, omzet, diskon, DP, dan piutang.
+Sistem menyediakan informasi barang terjual, pelanggan, dan piutang.
+Laporan penjualan dapat diekspor ke Excel dan PDF.
+Ekspor Excel laporan penjualan dapat memuat ringkasan order, detail item, dan detail pembayaran pada lembar terpisah.
+6. Non-Functional Requirements
+NFR-01: Usability
+Label dan petunjuk form harus mudah dipahami oleh Admin dan Kasir.
+Total pesanan, DP, pembayaran, dan sisa piutang harus terlihat jelas.
+Sistem menampilkan pesan berhasil atau gagal setelah tindakan penting.
+NFR-02: Responsive
+Sistem dapat digunakan melalui browser pada desktop dan layar yang lebih kecil.
+Form, tombol, tabel, dan modal harus tetap terbaca serta dapat digunakan.
+Tabel dapat digulir pada layar kecil jika seluruh kolom tidak muat.
+NFR-03: Reliability and Data Integrity
+Data penting harus tersimpan secara persisten.
+Stok, total order, DP, pembayaran, piutang, dan poin harus mengikuti data transaksi yang tersimpan.
+Validasi penting dilakukan pada antarmuka dan server.
+NFR-04: Security
+Sistem mewajibkan autentikasi untuk akses aplikasi.
+Hak akses Admin dan Kasir diperiksa pada server.
+Bukti pengeluaran hanya dapat diakses melalui aplikasi oleh pengguna yang berwenang.
+Kredensial dan data sensitif tidak dicantumkan pada source code.
+7. Business Rules
+Pengguna harus login sebelum mengakses fitur aplikasi.
+Pengelolaan master barang dan variasi mengikuti hak akses Admin; Kasir memilih data yang tersedia.
+Jumlah barang masuk minimal satu.
+Jumlah order tidak boleh melebihi stok yang tersedia.
+Stok disesuaikan saat barang ditambahkan ke keranjang dan dikembalikan atau diperbarui saat keranjang diubah atau dibatalkan.
+DP harus berada di antara 60–100% dari total pesanan setelah diskon.
+Nominal pembayaran tidak boleh melebihi sisa tagihan.
+Jika sisa tagihan masih ada, status pembayaran tetap Belum Lunas; jika nol, status menjadi Lunas.
+Poin transaksi ditambahkan setelah order lunas sesuai pengaturan poin.
+Poin yang ditukar tidak boleh melebihi saldo member.
+Sisa poin setelah penukaran tetap menjadi saldo member.
+Pengeluaran operasional dapat dicatat dengan keterangan dan bukti opsional.
+Pembelian barang yang dicatat melalui Barang Masuk disinkronkan sebagai pengeluaran.
+Ekspor laporan harus mengikuti filter yang dipilih.
+8. User Stories
+US-01 — Mencatat Barang Masuk: Sebagai pengguna berwenang, saya ingin mencatat barang masuk agar stok bertambah sesuai penerimaan.
+US-02 — Membuat Pesanan: Sebagai Kasir, saya ingin memilih barang, ukuran, jumlah, dan jasa sablon agar pesanan pelanggan tersimpan lengkap.
+US-03 — Mengatur DP: Sebagai Kasir, saya ingin memasukkan nominal atau persentase DP dan melihat nilai lainnya dihitung otomatis sesuai batas SOP.
+US-04 — Mencatat Pembayaran: Sebagai Kasir, saya ingin mencatat pembayaran sebagian atau pelunasan agar sisa piutang dan status order diperbarui.
+US-05 — Mencetak Nota: Sebagai Kasir, saya ingin nota mencantumkan rincian dan total order agar pelanggan menerima bukti transaksi yang sesuai.
+US-06 — Mengelola Poin: Sebagai Kasir, saya ingin menukarkan sebagian poin member agar potongan diterapkan dan sisa poin tetap tersedia.
+US-07 — Mencatat Pengeluaran: Sebagai Kasir, saya ingin mencatat pengeluaran dan melampirkan bukti agar biaya usaha terdokumentasi.
+US-08 — Melihat Laporan: Sebagai Admin, saya ingin memfilter dan mengekspor laporan agar dapat meninjau data sesuai kebutuhan.
+9. Scope
+In Scope
+Login dan hak akses Admin/Kasir.
+Pengelolaan barang, variasi, barang masuk, dan stok.
+Transaksi barang dan jasa sablon.
+Perhitungan DP 60–100%, pembayaran bertahap, pelunasan, dan piutang.
+Nota pesanan.
+Data member, poin, dan penukaran poin.
+Pencatatan pemasukan dan pengeluaran beserta bukti opsional.
+Filter dan ekspor laporan.
+Out of Scope
+Aplikasi mobile native.
+Integrasi marketplace.
+Integrasi payment gateway.
+Pengelolaan proses produksi secara rinci.
+Pengiriman pengingat WhatsApp otomatis tanpa tindakan pengguna.
+Rekonsiliasi otomatis seluruh stok sistem dengan stok fisik.
+10. Assumptions & Dependencies
+Assumptions
+Admin menyiapkan barang dan variasi yang digunakan Kasir.
+Aturan DP 60–100% mengikuti SOP yang disampaikan pemilik.
+Poin diperoleh setelah order lunas sesuai pengaturan.
+Sistem belum sepenuhnya digunakan dalam operasional harian.
+Data stok awal belum seluruhnya direkonsiliasi dengan stok fisik.
+Dependencies
+PHP dan Laravel untuk menjalankan aplikasi.
+MySQL untuk penyimpanan data.
+Penyimpanan Laravel untuk bukti pengeluaran.
+Browser dan izin perangkat untuk penggunaan kamera.
+Paket ekspor Excel dan PDF yang digunakan oleh proyek.
+11. Expected Deliverables
+Implementasi sistem menghasilkan:
+Halaman login dengan akses Admin dan Kasir.
+Halaman pengelolaan barang, variasi, barang masuk, dan stok.
+Form transaksi barang dan jasa sablon.
+Penyimpanan order, detail order, dan nota.
+Fitur DP, pembayaran, pelunasan, dan pemantauan piutang.
+Halaman member, saldo poin, dan riwayat poin.
+Fitur pencatatan pengeluaran dan bukti transaksi.
+Halaman keuangan dan laporan yang dapat difilter serta diekspor.
+12. Product Acceptance Criteria
+Sistem memenuhi kebutuhan fungsional prototipe apabila:
+Admin dan Kasir dapat login dan mengakses fungsi sesuai hak masing-masing.
+Barang masuk valid menambah stok.
+Kasir dapat membuat order barang dan/atau jasa sablon dengan total yang dihitung sistem.
+Nominal dan persentase DP saling menyesuaikan dengan batas 60–100%.
+Stok disesuaikan sesuai barang yang dimasukkan ke keranjang dan tidak terpotong ganda.
+Order dan detailnya tersimpan serta nota menampilkan rincian dan total yang sesuai.
+Pembayaran sebagian memperbarui piutang dan status tetap Belum Lunas.
+Pelunasan membuat sisa piutang nol dan status order menjadi Lunas.
+Penukaran poin mengurangi poin yang digunakan dan mempertahankan sisa saldo.
+Poin order diberikan setelah pesanan lunas sesuai pengaturan.
+Pengeluaran dapat dicatat dengan keterangan dan bukti opsional.
+Filter dan ekspor menampilkan data sesuai pilihan pengguna.
+Empat belas skenario Black Box Testing yang dilaporkan dinyatakan sesuai; kriteria lain harus tetap diuji sebelum dinyatakan lulus.
+End of PRD v2.0
+
+## Repository, Website, dan Dokumen Pendukung
+
+Website aplikasi: [https://sfinate.umadev.online](https://sfinate.umadev.online)
+
+Repository ini memuat source project Laravel/PHP. File aplikasi berada di `app/`, tampilan Blade di `resources/views/`, route di `routes/`, dan skema serta data awal database di `database/migrations/` dan `database/seeders/`.
 
 Dokumen pendukung:
 
-- [AGENTS.md](AGENTS.md) — instruksi kerja dan aturan implementasi untuk coding agent.
-- [ACCEPTANCE-CRITERIA.md](ACCEPTANCE-CRITERIA.md) — kriteria penerimaan fungsi.
-- [DESIGN-SYSTEM.md](DESIGN-SYSTEM.md) — fondasi visual dan pola komponen yang digunakan.
-- [INTERACTION-SPEC.md](INTERACTION-SPEC.md) — perilaku kontrol, formulir, feedback, dan alur interaksi.
-- [UX-SPEC.md](UX-SPEC.md) — pengguna, kebutuhan, dan alur utama.
-- [COMPARISON.md](COMPARISON.md) — perbandingan isi repo PRD-only dan repo PRD + UX Skill.
+- [CHANGELOG.md](CHANGELOG.md) — riwayat perubahan.
+- [ACCEPTANCE-CRITERIA.md](ACCEPTANCE-CRITERIA.md) — kriteria penerimaan dan status pengujian.
+- [AGENTS.md](AGENTS.md) — panduan untuk coding agent.
+- [DESIGN-SYSTEM.md](DESIGN-SYSTEM.md) — spesifikasi sistem visual.
+- [INTERACTION-SPEC.md](INTERACTION-SPEC.md) — spesifikasi perilaku interaksi.
+- [UX-SPEC.md](UX-SPEC.md) — spesifikasi pengalaman pengguna.
+- [COMPARISON.md](COMPARISON.md) — perbandingan artefak repo PRD-only dan PRD + UX Skill.
 
-Repo pembanding PRD-only: [sfnite-vibecode-prd-only](https://github.com/Dytlnr/sfnite-vibecode-prd-only).
-
-**End of PRD v2.0**
+Repo PRD-only pembanding: [Dytlnr/sfnite-vibecode-prd-only](https://github.com/Dytlnr/sfnite-vibecode-prd-only).
