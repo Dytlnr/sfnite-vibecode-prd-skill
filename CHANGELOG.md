@@ -4,6 +4,10 @@ Catatan perubahan aplikasi ini disusun dari riwayat commit Git lokal. Tanggal da
 
 ## 17 Desember 2026 — Kelengkapan PRD + UX Skill
 
+### Perapian dokumen UX
+
+- `UX-SPEC.md` ditata ulang dengan heading bertingkat, tabel, daftar, dan diagram alur dalam code block agar nyaman dibaca di GitHub.
+
 ### Dokumentasi dari spesifikasi final
 
 - Isi `README.md`, `ACCEPTANCE-CRITERIA.md`, `AGENTS.md`, `DESIGN-SYSTEM.md`, `INTERACTION-SPEC.md`, dan `UX-SPEC.md` diperbarui menggunakan dokumen spesifikasi lengkap yang disediakan penulis.
