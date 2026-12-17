@@ -13,10 +13,27 @@
         lokasi: @js(old('lokasi', $barang->lokasi ?? '')),
         stok: @js(old('stok', $barang->stok)),
         satuan: @js(old('satuan', $barang->satuan->value)),
+        hargaModal: @js(old('harga_modal', $barang->harga_modal ?? 0)),
         hargaJual: @js(old('harga_jual', $barang->harga_jual ?? 0)),
         hargaDiskon: @js(old('harga_diskon', $barang->harga_diskon ?? 0)),
         hargaSatuan: @js(old('harga_jual', $barang->harga_jual ?? 0) - old('harga_diskon', $barang->harga_diskon ?? 0)),
         rupiah(value) { return 'Rp' + new Intl.NumberFormat('id-ID').format(Number(value) || 0) },
+        formatNominal(value) {
+            const digits = String(value ?? '').replace(/\D/g, '');
+            return digits ? new Intl.NumberFormat('id-ID').format(Number(digits)) : '';
+        },
+        setNominal(field, event) {
+            const input = event.target;
+            const cursor = input.selectionStart ?? input.value.length;
+            const digitsBeforeCursor = input.value.slice(0, cursor).replace(/\D/g, '').length;
+            const digits = input.value.replace(/\D/g, '');
+            this[field] = digits;
+            input.value = this.formatNominal(digits);
+            const cursorValue = digits.slice(0, digitsBeforeCursor);
+            const nextCursor = cursorValue ? this.formatNominal(cursorValue).length : 0;
+            requestAnimationFrame(() => input.setSelectionRange(nextCursor, nextCursor));
+            this.hitungHargaSatuan();
+        },
         hitungHargaSatuan() {
             this.hargaSatuan = Math.max((Number(this.hargaJual) || 0) - (Number(this.hargaDiskon) || 0), 0);
         }
@@ -67,10 +84,10 @@
                         <div><label for="satuan" class="block text-sm font-semibold text-gray-700 dark:text-gray-200">Satuan <span class="text-rose-500">*</span></label><select name="satuan" id="satuan" x-model="satuan" required class="mt-2 block w-full rounded-xl border-gray-300 px-4 py-3 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 dark:border-gray-600 dark:bg-gray-900 dark:text-white"><option value="">Pilih satuan</option>@foreach(SatuanEnum::cases() as $satuan)<option value="{{ $satuan->value }}">{{ $satuan->label() }}</option>@endforeach</select><x-input-error :messages="$errors->get('satuan')" class="mt-2" /></div>
                     </div>
                     <div class="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-                        <div><label for="harga_modal" class="block text-sm font-semibold text-gray-700 dark:text-gray-200">Harga dasar</label><div class="relative mt-2"><span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-sm font-semibold text-gray-400">Rp</span><input type="number" name="harga_modal" id="harga_modal" min="0" value="{{ old('harga_modal', $barang->harga_modal ?? 0) }}" class="block w-full rounded-xl border-gray-300 py-3 pl-10 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 dark:border-gray-600 dark:bg-gray-900 dark:text-white"></div><x-input-error :messages="$errors->get('harga_modal')" class="mt-2" /></div>
-                        <div><label for="harga_jual" class="block text-sm font-semibold text-gray-700 dark:text-gray-200">Harga jual <span class="text-rose-500">*</span></label><div class="relative mt-2"><span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-sm font-semibold text-gray-400">Rp</span><input type="number" name="harga_jual" id="harga_jual" min="0" x-model="hargaJual" @input="hitungHargaSatuan()" required class="block w-full rounded-xl border-gray-300 py-3 pl-10 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 dark:border-gray-600 dark:bg-gray-900 dark:text-white"></div><x-input-error :messages="$errors->get('harga_jual')" class="mt-2" /></div>
-                        <div><label for="harga_diskon" class="block text-sm font-semibold text-gray-700 dark:text-gray-200">Harga diskon</label><div class="relative mt-2"><span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-sm font-semibold text-gray-400">Rp</span><input type="number" name="harga_diskon" id="harga_diskon" min="0" x-model="hargaDiskon" @input="hitungHargaSatuan()" class="block w-full rounded-xl border-gray-300 py-3 pl-10 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 dark:border-gray-600 dark:bg-gray-900 dark:text-white"></div><x-input-error :messages="$errors->get('harga_diskon')" class="mt-2" /></div>
-                        <div class="md:col-span-2 xl:col-span-3"><label for="harga_satuan" class="block text-sm font-semibold text-gray-700 dark:text-gray-200">Harga satuan</label><div class="relative mt-2"><span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-sm font-semibold text-gray-400">Rp</span><input type="number" name="harga_satuan" id="harga_satuan" min="0" x-model="hargaSatuan" readonly class="block w-full rounded-xl border-gray-300 bg-gray-50 py-3 pl-10 shadow-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"></div><p class="mt-2 text-xs text-gray-500 dark:text-gray-400">Otomatis dihitung: harga jual dikurangi harga diskon.</p><x-input-error :messages="$errors->get('harga_satuan')" class="mt-2" /></div>
+                        <div><label for="harga_modal" class="block text-sm font-semibold text-gray-700 dark:text-gray-200">Harga dasar</label><div class="relative mt-2"><span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-sm font-semibold text-gray-400">Rp</span><input type="text" inputmode="numeric" id="harga_modal" :value="formatNominal(hargaModal)" @input="setNominal('hargaModal', $event)" class="block w-full rounded-xl border-gray-300 py-3 pl-10 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 dark:border-gray-600 dark:bg-gray-900 dark:text-white"><input type="hidden" name="harga_modal" :value="hargaModal"></div><x-input-error :messages="$errors->get('harga_modal')" class="mt-2" /></div>
+                        <div><label for="harga_jual" class="block text-sm font-semibold text-gray-700 dark:text-gray-200">Harga jual <span class="text-rose-500">*</span></label><div class="relative mt-2"><span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-sm font-semibold text-gray-400">Rp</span><input type="text" inputmode="numeric" id="harga_jual" :value="formatNominal(hargaJual)" @input="setNominal('hargaJual', $event)" required class="block w-full rounded-xl border-gray-300 py-3 pl-10 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 dark:border-gray-600 dark:bg-gray-900 dark:text-white"><input type="hidden" name="harga_jual" :value="hargaJual"></div><x-input-error :messages="$errors->get('harga_jual')" class="mt-2" /></div>
+                        <div><label for="harga_diskon" class="block text-sm font-semibold text-gray-700 dark:text-gray-200">Harga diskon</label><div class="relative mt-2"><span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-sm font-semibold text-gray-400">Rp</span><input type="text" inputmode="numeric" id="harga_diskon" :value="formatNominal(hargaDiskon)" @input="setNominal('hargaDiskon', $event)" class="block w-full rounded-xl border-gray-300 py-3 pl-10 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 dark:border-gray-600 dark:bg-gray-900 dark:text-white"><input type="hidden" name="harga_diskon" :value="hargaDiskon"></div><x-input-error :messages="$errors->get('harga_diskon')" class="mt-2" /></div>
+                        <div class="md:col-span-2 xl:col-span-3"><label for="harga_satuan" class="block text-sm font-semibold text-gray-700 dark:text-gray-200">Harga satuan</label><div class="relative mt-2"><span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-sm font-semibold text-gray-400">Rp</span><input type="text" inputmode="numeric" id="harga_satuan" :value="formatNominal(hargaSatuan)" readonly class="block w-full rounded-xl border-gray-300 bg-gray-50 py-3 pl-10 shadow-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white"><input type="hidden" name="harga_satuan" :value="hargaSatuan"></div><p class="mt-2 text-xs text-gray-500 dark:text-gray-400">Otomatis dihitung: harga jual dikurangi harga diskon.</p><x-input-error :messages="$errors->get('harga_satuan')" class="mt-2" /></div>
                     </div>
                 </div>
             </section>

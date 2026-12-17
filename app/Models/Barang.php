@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\SatuanEnum as EnumsSatuanEnum;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -33,6 +34,19 @@ use Illuminate\Database\Eloquent\Model;
 class Barang extends Model
 {
     use HasFactory;
+
+    public function scopeStokMenipis(Builder $query): Builder
+    {
+        return $query->where(function (Builder $query) {
+            $query->where(function (Builder $query) {
+                $query->where('satuan', EnumsSatuanEnum::GULUNG->value)
+                    ->where('stok', '<=', EnumsSatuanEnum::GULUNG->batasStokMenipis());
+            })->orWhere(function (Builder $query) {
+                $query->where('satuan', '!=', EnumsSatuanEnum::GULUNG->value)
+                    ->where('stok', '<=', 5);
+            });
+        });
+    }
 
     protected $casts = [
         'satuan' => EnumsSatuanEnum::class,

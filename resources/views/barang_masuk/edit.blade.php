@@ -37,11 +37,11 @@
                 <x-input-error :messages="$errors->get('jenis_penerimaan')" class="mt-2" />
             </div>
             <div>
-                <label for="jumlah" class="block text-sm font-semibold text-gray-700 dark:text-gray-200">Jumlah masuk</label>
+                <label for="jumlah" class="block text-sm font-semibold text-gray-700 dark:text-gray-200">Jumlah masuk ({{ $barangMasuk->barang?->satuan?->label() ?? 'unit' }})</label>
                 <input type="number" min="1" id="jumlah" name="jumlah" value="{{ old('jumlah', $barangMasuk->jumlah) }}" required class="mt-2 block w-full rounded-xl border-gray-300 px-4 py-3 focus:border-emerald-600 focus:ring-emerald-600 dark:border-gray-600 dark:bg-gray-900 dark:text-white">
             </div>
             <div>
-                <label for="harga_modal" class="block text-sm font-semibold text-gray-700 dark:text-gray-200">Harga modal per unit</label>
+                <label for="harga_modal" class="block text-sm font-semibold text-gray-700 dark:text-gray-200">Harga modal per {{ $barangMasuk->barang?->satuan?->label() ?? 'unit' }}</label>
                 <input type="number" min="0" step="0.01" id="harga_modal" name="harga_modal" value="{{ old('harga_modal', $barangMasuk->harga_modal) }}" class="mt-2 block w-full rounded-xl border-gray-300 px-4 py-3 focus:border-emerald-600 focus:ring-emerald-600 dark:border-gray-600 dark:bg-gray-900 dark:text-white">
             </div>
             <div>

@@ -40,7 +40,7 @@
                     <tr class="hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-all">
                         <td class="px-4 py-3">{{ $masuk->kode_masuk }}</td>
                         <td class="px-4 py-3 font-medium">{{ $masuk->nama_barang }}</td>
-                        <td class="px-4 py-3 text-center">{{ $masuk->jumlah }}</td>
+                        <td class="px-4 py-3 text-center">{{ $masuk->jumlah }} {{ $masuk->barang?->satuan?->label() ?? 'unit' }}</td>
                         <td class="px-4 py-3">{{ $masuk->supplier ?? '-' }}</td>
                         <td class="px-4 py-3">{{ \Carbon\Carbon::parse($masuk->tanggal_masuk)->format('d M Y') }}</td>
                         <td class="px-4 py-3 text-gray-600 dark:text-gray-400">{{ $masuk->keterangan ?? '-' }}</td>

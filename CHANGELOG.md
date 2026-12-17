@@ -2,6 +2,19 @@
 
 Catatan perubahan aplikasi ini disusun dari riwayat commit Git lokal. Tanggal dan jam di bawah adalah waktu commit (WIB), sehingga menunjukkan kapan kelompok perubahan dicatat, bukan waktu persis setiap perubahan kecil dibuat.
 
+## 17 Desember 2026 — Kelengkapan PRD + UX Skill
+
+### Ditambahkan
+
+- `DESIGN-SYSTEM.md`, `INTERACTION-SPEC.md`, dan `UX-SPEC.md` untuk mendokumentasikan pola visual, perilaku interaksi, dan kebutuhan pengalaman pengguna berdasarkan aplikasi.
+- `COMPARISON.md` untuk membandingkan artefak repo PRD-only dan repo PRD + UX Skill tanpa mengklaim hasil pengujian UX yang belum dilakukan.
+- `ACCEPTANCE-CRITERIA.md` disertakan bersama PRD dan panduan coding.
+
+### Diubah
+
+- README menautkan semua dokumen UX, link website, repo PRD-only, source code, dan lokasi migrasi database.
+- Source aplikasi diselaraskan dengan versi proyek terbaru.
+
 ## 22 November 2026 — 14:23 WIB (`d2a4744`)
 
 ### Ditambahkan

@@ -65,7 +65,8 @@ class KasirController extends Controller
         foreach ($jumlahBarangDalamKeranjang as $key => $jumlah) {
             $jumlahUkuranJasaTertunda[$key] = max(0, $jumlah - ($jumlahJasaDalamKeranjang[$key] ?? 0));
         }
-        $jasaAktif = (bool) Session::get('kasir_jasa_aktif', false);
+        $modePesanan = Session::get('kasir_mode_pesanan', Session::get('kasir_jasa_aktif', false) ? 'barang_sablon' : 'barang');
+        $jasaAktif = $modePesanan !== 'barang';
         $barangs = Barang::where(function ($query) {
             $query->whereNull('jenis_kaos')->orWhere('jenis_kaos', '!=', 'Jasa');
         })->get();
@@ -89,13 +90,14 @@ class KasirController extends Controller
         });
 
         return view('kasir.index', compact(
-            'keranjang', 'barangs', 'gramasi', 'tinta', 'cotton', 'ukuranDewasa', 'ukuranAnak', 'members', 'jenisWarna', 'customJenisBarang', 'fixedTypes', 'jenisPesanan', 'jasaAktif', 'jumlahUkuranJasaTertunda', 'pointSetting', 'nilaiPerPoin'
+            'keranjang', 'barangs', 'gramasi', 'tinta', 'cotton', 'ukuranDewasa', 'ukuranAnak', 'members', 'jenisWarna', 'customJenisBarang', 'fixedTypes', 'jenisPesanan', 'jasaAktif', 'modePesanan', 'jumlahUkuranJasaTertunda', 'pointSetting', 'nilaiPerPoin'
         ));
     }
 
     public function tambahBarang(Request $request)
     {
         $validated = $request->validate([
+            'mode_pesanan' => 'required|in:barang,barang_sablon',
             'barang_id' => 'required|integer',
             'nama_pelanggan' => 'required|string|max:255',
             'jumlah_ukuran' => 'required|array',
@@ -103,7 +105,9 @@ class KasirController extends Controller
             'tanggal_selesai' => 'required|string',
             'kd_gramasi' => $this->fixedTypeActive('gramasi') ? 'required|exists:kode_gramasi,id' : 'nullable|exists:kode_gramasi,id',
             'kd_cotton' => $this->fixedTypeActive('cotton') ? 'required|exists:kode_jenis_cotton,id' : 'nullable|exists:kode_jenis_cotton,id',
-            'kd_tinta' => $this->fixedTypeActive('tinta') ? 'required|exists:kode_tinta_sablon,id' : 'nullable|exists:kode_tinta_sablon,id',
+            'kd_tinta' => $this->fixedTypeActive('tinta') && $request->input('mode_pesanan') === 'barang_sablon'
+                ? 'required|exists:kode_tinta_sablon,id'
+                : 'nullable|exists:kode_tinta_sablon,id',
             'dp' => 'required|integer|min:1',
             'dp_persen' => 'required|numeric|min:60|max:100',
             'diskon' => 'nullable|numeric|min:0',
@@ -119,7 +123,11 @@ class KasirController extends Controller
             'jumlah_ukuran.required' => 'Isi jumlah untuk minimal satu ukuran.',
         ]);
 
-        Session::put('kasir_jasa_aktif', $request->boolean('include_jasa'));
+        if (collect(Session::get('keranjang', []))->contains(fn ($item) => !empty($item['is_makloon']))) {
+            return back()->withInput()->with('error', 'Keranjang berisi pesanan makloon saja. Selesaikan atau kosongkan keranjang sebelum menambahkan barang dari stok.');
+        }
+        Session::put('kasir_jasa_aktif', $request->input('mode_pesanan') === 'barang_sablon');
+        Session::put('kasir_mode_pesanan', $request->input('mode_pesanan'));
 
         $namaPelanggan = trim((string) $request->input('nama_pelanggan', ''));
         if ($namaPelanggan !== '') {
@@ -171,7 +179,9 @@ class KasirController extends Controller
             return back()->withInput()->with('error', 'Total pesanan melebihi stok tersedia: ' . $barang->stok);
         }
 
-        $tinta = $this->fixedTypeActive('tinta') ? DB::table('kode_tinta_sablon')->find($request->kd_tinta) : null;
+        $tinta = $this->fixedTypeActive('tinta') && $request->input('mode_pesanan') === 'barang_sablon'
+            ? DB::table('kode_tinta_sablon')->find($request->kd_tinta)
+            : null;
         $hargaTinta = $tinta ? $tinta->harga : 0;
         $cotton = $this->fixedTypeActive('cotton') ? DB::table('kode_jenis_cotton')->find($request->kd_cotton) : null;
         if ($this->fixedTypeActive('cotton') && !$cotton) {
@@ -463,7 +473,7 @@ class KasirController extends Controller
         });
 
         // Bersihkan session
-        Session::forget(['keranjang', 'tanggal_selesai', 'kasir_nama_pelanggan', 'kasir_jasa_aktif']);
+        Session::forget(['keranjang', 'tanggal_selesai', 'kasir_nama_pelanggan', 'kasir_jasa_aktif', 'kasir_mode_pesanan']);
 
         $pesanSimpan = 'Transaksi berhasil disimpan.';
         if ($poinDitukar > 0) {
@@ -491,7 +501,7 @@ class KasirController extends Controller
             }
         }
 
-        Session::forget(['keranjang', 'kasir_nama_pelanggan', 'kasir_jasa_aktif']);
+        Session::forget(['keranjang', 'kasir_nama_pelanggan', 'kasir_jasa_aktif', 'kasir_mode_pesanan']);
 
         return back()->with('success', 'Keranjang dikosongkan.');
     }
@@ -869,10 +879,13 @@ class KasirController extends Controller
 
     public function tambahJasaSablon(Request $request)
     {
+        $modePesanan = $request->input('mode_pesanan', 'barang_sablon');
+        $isMakloon = $modePesanan === 'makloon';
         $validated = $request->validate([
+            'mode_pesanan' => 'required|in:barang_sablon,makloon',
             'jenis_jasa' => 'required|string|max:255',
             'nama_pelanggan' => 'required|string|max:255',
-            'jumlah_ukuran_jasa' => 'required|array',
+            'jumlah_ukuran_jasa' => $isMakloon ? 'nullable|array' : 'required|array',
             'jumlah_ukuran_jasa.*' => 'nullable|integer|min:0',
             'harga' => 'required|integer|min:1',
             'dp' => 'required|integer|min:1',
@@ -884,36 +897,36 @@ class KasirController extends Controller
         ]);
 
         $pilihanUkuran = [];
-        foreach ($request->input('jumlah_ukuran_jasa', []) as $key => $jumlahUkuran) {
-            if ((int) $jumlahUkuran < 1) {
-                continue;
+        if (!$isMakloon) {
+            foreach ($request->input('jumlah_ukuran_jasa', []) as $key => $jumlahUkuran) {
+                if ((int) $jumlahUkuran < 1) continue;
+
+                if (!preg_match('/^(dewasa|anak):(\d+)$/', (string) $key, $matches)) {
+                    return back()->withInput()->with('error', 'Pilihan ukuran tidak valid. Silakan periksa kembali rincian ukuran.');
+                }
+
+                $kategoriUkuran = $matches[1];
+                $ukuranId = (int) $matches[2];
+                $tabelUkuran = $kategoriUkuran === 'dewasa' ? 'kode_size_dewasa' : 'kode_size_anak';
+                $ukuranTerpilih = DB::table($tabelUkuran)->find($ukuranId);
+                if (!$ukuranTerpilih) {
+                    return back()->withInput()->with('error', 'Ukuran yang dipilih tidak ditemukan.');
+                }
+
+                $pilihanUkuran[] = [
+                    'kategori' => $kategoriUkuran,
+                    'id' => $ukuranId,
+                    'nama' => $ukuranTerpilih->nama,
+                    'jumlah' => (int) $jumlahUkuran,
+                ];
             }
 
-            if (!preg_match('/^(dewasa|anak):(\d+)$/', (string) $key, $matches)) {
-                return back()->withInput()->with('error', 'Pilihan ukuran tidak valid. Silakan periksa kembali rincian ukuran.');
+            if (empty($pilihanUkuran)) {
+                return back()->withInput()->with('error', 'Isi jumlah untuk minimal satu ukuran.');
             }
-
-            $kategoriUkuran = $matches[1];
-            $ukuranId = (int) $matches[2];
-            $tabelUkuran = $kategoriUkuran === 'dewasa' ? 'kode_size_dewasa' : 'kode_size_anak';
-            $ukuranTerpilih = DB::table($tabelUkuran)->find($ukuranId);
-            if (!$ukuranTerpilih) {
-                return back()->withInput()->with('error', 'Ukuran yang dipilih tidak ditemukan.');
-            }
-
-            $pilihanUkuran[] = [
-                'kategori' => $kategoriUkuran,
-                'id' => $ukuranId,
-                'nama' => $ukuranTerpilih->nama,
-                'jumlah' => (int) $jumlahUkuran,
-            ];
         }
 
-        if (empty($pilihanUkuran)) {
-            return back()->withInput()->with('error', 'Isi jumlah untuk minimal satu ukuran.');
-        }
-
-        $jumlahTotal = collect($pilihanUkuran)->sum('jumlah');
+        $jumlahTotal = $isMakloon ? 1 : collect($pilihanUkuran)->sum('jumlah');
         $totalJasa = (int) $validated['harga'] * $jumlahTotal;
         $dpTotalJasa = (int) $validated['dp'];
         $minimalDpJasa = (int) ceil($totalJasa * 0.6);
@@ -924,6 +937,12 @@ class KasirController extends Controller
             return back()->withInput()->with('error', 'Nominal DP tidak boleh melebihi total biaya jasa.');
         }
 
+        $keranjang = Session::get('keranjang', []);
+        $adaMakloon = collect($keranjang)->contains(fn ($item) => !empty($item['is_makloon']));
+        if (($isMakloon && count($keranjang) > 0 && !$adaMakloon) || (!$isMakloon && $adaMakloon)) {
+            return back()->withInput()->with('error', 'Pesanan makloon saja harus berada di keranjang terpisah dari barang stok atau jasa sablon ukuran. Kosongkan keranjang terlebih dahulu.');
+        }
+
         $jasaBarang = Barang::where('jenis_kaos', 'Jasa')->first();
         if (!$jasaBarang) {
             return back()->withInput()->with('error', 'Data layanan jasa sablon belum tersedia.');
@@ -931,34 +950,54 @@ class KasirController extends Controller
 
         Session::put('kasir_nama_pelanggan', trim($validated['nama_pelanggan']));
         Session::put('kasir_jasa_aktif', true);
-        $keranjang = Session::get('keranjang', []);
+        Session::put('kasir_mode_pesanan', $modePesanan);
         $dpTersalur = 0;
-        foreach ($pilihanUkuran as $index => $ukuran) {
-            $dpItem = $index === array_key_last($pilihanUkuran)
-                ? $dpTotalJasa - $dpTersalur
-                : round($dpTotalJasa * $ukuran['jumlah'] / $jumlahTotal);
-            $dpTersalur += $dpItem;
-            $subtotal = (int) $validated['harga'] * $ukuran['jumlah'];
+        if ($isMakloon) {
             $keranjang[] = [
                 'id' => $jasaBarang->id,
-                'nama' => $request->jenis_jasa,
+                'nama' => trim($validated['jenis_jasa']),
                 'is_jasa' => true,
-                'ukuran' => $ukuran['nama'],
-                'kategori_ukuran' => $ukuran['kategori'],
-                'size_dewasa_id' => $ukuran['kategori'] === 'dewasa' ? $ukuran['id'] : null,
-                'size_anak_id' => $ukuran['kategori'] === 'anak' ? $ukuran['id'] : null,
-                'jumlah' => $ukuran['jumlah'],
+                'is_makloon' => true,
+                'ukuran' => null,
+                'kategori_ukuran' => null,
+                'size_dewasa_id' => null,
+                'size_anak_id' => null,
+                'jumlah' => 1,
                 'harga' => $request->harga,
-                'subtotal' => $subtotal,
-                'dp' => $dpItem,
+                'subtotal' => $totalJasa,
+                'dp' => $dpTotalJasa,
                 'diskon' => 0,
             ];
+        } else {
+            foreach ($pilihanUkuran as $index => $ukuran) {
+                $dpItem = $index === array_key_last($pilihanUkuran)
+                    ? $dpTotalJasa - $dpTersalur
+                    : round($dpTotalJasa * $ukuran['jumlah'] / $jumlahTotal);
+                $dpTersalur += $dpItem;
+                $subtotal = (int) $validated['harga'] * $ukuran['jumlah'];
+                $keranjang[] = [
+                    'id' => $jasaBarang->id,
+                    'nama' => $request->jenis_jasa,
+                    'is_jasa' => true,
+                    'ukuran' => $ukuran['nama'],
+                    'kategori_ukuran' => $ukuran['kategori'],
+                    'size_dewasa_id' => $ukuran['kategori'] === 'dewasa' ? $ukuran['id'] : null,
+                    'size_anak_id' => $ukuran['kategori'] === 'anak' ? $ukuran['id'] : null,
+                    'jumlah' => $ukuran['jumlah'],
+                    'harga' => $request->harga,
+                    'subtotal' => $subtotal,
+                    'dp' => $dpItem,
+                    'diskon' => 0,
+                ];
+            }
         }
 
         Session::put('keranjang', $keranjang);
         Session::put('tanggal_selesai', $request->tanggal_selesai_jasa);
 
-        return back()->with('success', 'Jasa sablon ditambahkan ke keranjang order yang sama.');
+        return back()->with('success', $isMakloon
+            ? 'Pesanan makloon sablon ditambahkan ke keranjang.'
+            : 'Jasa sablon ditambahkan ke keranjang order yang sama.');
     }
 
     public function simpanJasaSablon(Request $request)

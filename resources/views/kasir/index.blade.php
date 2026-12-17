@@ -23,31 +23,43 @@
         $warnaSebelumnya = array_filter(explode(',', (string) old('warna', '')));
         $jumlahUkuranLama = old('jumlah_ukuran', []);
         $jumlahUkuranJasaLama = old('jumlah_ukuran_jasa', []);
-        $jasaAktif = (bool) old('include_jasa', $jasaAktif);
+        $modePesanan = old('mode_pesanan', $modePesanan);
+        $jasaAktif = $modePesanan !== 'barang';
     @endphp
 
-    <section id="jasa-toggle" data-pending-sizes='@json($jumlahUkuranJasaTertunda)' class="flex items-center justify-between gap-4 rounded-2xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800 sm:px-6">
-        <div><p class="font-semibold text-gray-900 dark:text-white">Pesanan termasuk jasa sablon?</p><p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Aktifkan untuk menambahkan jasa. Rincian ukuran akan mengikuti barang secara otomatis.</p></div>
-        <label class="relative inline-flex shrink-0 cursor-pointer items-center">
-            <input type="checkbox" id="aktifkan-jasa" class="peer sr-only" {{ $jasaAktif ? 'checked' : '' }}>
-            <span id="toggle-jasa-track" class="shrink-0 rounded-full border-2 shadow-inner transition-colors" style="display: flex; align-items: center; box-sizing: border-box; width: 48px; height: 28px; padding: 2px; background-color: #cbd5e1; border-color: #94a3b8;">
-                <span id="toggle-jasa-knob" class="rounded-full bg-white shadow-md transition-transform" style="display: block; flex: none; width: 16px; height: 16px;"></span>
-            </span>
-            <span id="label-toggle-jasa" class="ml-3 text-sm font-semibold text-gray-600 dark:text-gray-300">{{ $jasaAktif ? 'On' : 'Off' }}</span>
-        </label>
+    <section id="pilih-mode-pesanan" data-pending-sizes='@json($jumlahUkuranJasaTertunda)' class="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800 sm:p-6">
+        <div class="mb-4"><p class="font-semibold text-gray-900 dark:text-white">Pilih jenis pesanan</p><p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Pilih sesuai barang yang dibawa pelanggan dan layanan yang dipesan.</p></div>
+        <div class="grid gap-3 md:grid-cols-3">
+            <label class="cursor-pointer rounded-xl border border-gray-200 p-4 transition hover:border-indigo-300 has-[:checked]:border-indigo-500 has-[:checked]:bg-indigo-50 dark:border-gray-700 dark:has-[:checked]:bg-indigo-950/30">
+                <input type="radio" name="mode_pesanan_ui" value="barang" class="mr-2 accent-indigo-600" @checked($modePesanan === 'barang')>
+                <span class="font-semibold text-gray-900 dark:text-white">Barang dari stok</span>
+                <span class="mt-1 block pl-6 text-xs text-gray-500 dark:text-gray-400">Pelanggan membeli baju/barang yang tersedia.</span>
+            </label>
+            <label class="cursor-pointer rounded-xl border border-gray-200 p-4 transition hover:border-indigo-300 has-[:checked]:border-indigo-500 has-[:checked]:bg-indigo-50 dark:border-gray-700 dark:has-[:checked]:bg-indigo-950/30">
+                <input type="radio" name="mode_pesanan_ui" value="barang_sablon" class="mr-2 accent-indigo-600" @checked($modePesanan === 'barang_sablon')>
+                <span class="font-semibold text-gray-900 dark:text-white">Barang + sablon</span>
+                <span class="mt-1 block pl-6 text-xs text-gray-500 dark:text-gray-400">Pilih baju dari stok lalu tambahkan jasa sablon.</span>
+            </label>
+            <label class="cursor-pointer rounded-xl border border-gray-200 p-4 transition hover:border-indigo-300 has-[:checked]:border-indigo-500 has-[:checked]:bg-indigo-50 dark:border-gray-700 dark:has-[:checked]:bg-indigo-950/30">
+                <input type="radio" name="mode_pesanan_ui" value="makloon" class="mr-2 accent-indigo-600" @checked($modePesanan === 'makloon')>
+                <span class="font-semibold text-gray-900 dark:text-white">Makloon sablon saja</span>
+                <span class="mt-1 block pl-6 text-xs text-gray-500 dark:text-gray-400">Pelanggan membawa bajunya sendiri.</span>
+            </label>
+        </div>
     </section>
 
-    <div id="bagian-barang" data-kasir-panel="barang" class="flex items-center gap-3">
+    <div id="bagian-barang" data-kasir-panel="barang-input" class="flex items-center gap-3 {{ $modePesanan === 'makloon' ? 'hidden' : '' }}">
         <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-900/30 dark:text-indigo-300"><svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21 8-9 5-9-5M3 8l9-5 9 5v8l-9 5-9-5ZM12 13v8"/></svg></span>
         <div><h2 class="text-xl font-bold text-gray-900 dark:text-white">Pesan kaos/barang</h2><p class="text-sm text-gray-500 dark:text-gray-400">Gunakan jika pelanggan memesan produk yang tersedia di stok.</p></div>
     </div>
 
 
     {{-- Form Tambah Barang --}}
-    <div data-kasir-panel="barang" class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-700 dark:bg-gray-800 sm:p-6">
+    <div data-kasir-panel="barang-input" class="rounded-xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-700 dark:bg-gray-800 sm:p-6 {{ $modePesanan === 'makloon' ? 'hidden' : '' }}">
         <form action="{{ route('kasir.tambah') }}" method="POST" class="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
             @csrf
-            <input type="hidden" name="include_jasa" id="include-jasa-barang" value="{{ $jasaAktif ? 1 : 0 }}">
+            <input type="hidden" name="mode_pesanan" id="mode-pesanan-barang" value="{{ $modePesanan }}">
+            <input type="hidden" name="include_jasa" id="include-jasa-barang" value="{{ $modePesanan === 'barang_sablon' ? 1 : 0 }}">
 
             <div class="md:col-span-2 lg:col-span-3 flex items-start gap-3 border-b border-gray-100 pb-3 dark:border-gray-700">
                 <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-xs font-bold text-indigo-700 dark:bg-indigo-900/50 dark:text-indigo-200">1</span>
@@ -101,7 +113,7 @@
 
             <div class="md:col-span-2 lg:col-span-3 flex items-start gap-3 border-b border-gray-100 pb-3 dark:border-gray-700">
                 <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-violet-100 text-xs font-bold text-violet-700 dark:bg-violet-900/50 dark:text-violet-200">2</span>
-                <div><h3 class="text-sm font-bold text-gray-900 dark:text-white">Sesuaikan spesifikasi pesanan</h3><p class="mt-0.5 text-xs text-gray-500 dark:text-gray-400">Pilih bahan dan tinta sesuai permintaan pelanggan. Pilihan yang tersedia sudah diatur Admin; kasir cukup memilih spesifikasi yang cocok.</p></div>
+                <div><h3 class="text-sm font-bold text-gray-900 dark:text-white">Sesuaikan spesifikasi pesanan</h3><p class="mt-0.5 text-xs text-gray-500 dark:text-gray-400">Pilih bahan sesuai pesanan. Jenis tinta akan muncul jika pesanan mencakup jasa sablon.</p></div>
             </div>
 
             @if($fixedTypes['gramasi']['aktif'])<div>
@@ -124,9 +136,9 @@
                 </select><p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Pilih bahan yang digunakan untuk produk ini.</p>
             </div>@endif
 
-            @if($fixedTypes['tinta']['aktif'])<div>
+            @if($fixedTypes['tinta']['aktif'])<div id="jenis-tinta-field" class="{{ $modePesanan !== 'barang_sablon' ? 'hidden' : '' }}">
                 <label for="kd_tinta" class="block text-sm font-medium text-gray-700 dark:text-gray-300">{{ $fixedTypes['tinta']['nama'] }} <span class="text-rose-500">*</span></label>
-                <select name="kd_tinta" id="kd_tinta" class="w-full mt-1 rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white" required>
+                <select name="kd_tinta" id="kd_tinta" class="w-full mt-1 rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white" {{ $modePesanan === 'barang_sablon' ? 'required' : 'disabled' }}>
                     <option value="" disabled {{ old('kd_tinta') ? '' : 'selected' }}>Pilih tinta sablon</option>
                     @foreach ($tinta as $item)
                     <option value="{{ $item->id }}" data-harga="{{ $item->harga }}" {{ old('kd_tinta') == $item->id ? 'selected' : '' }}>{{ $item->nama }}</option>
@@ -217,7 +229,7 @@
 
     <div id="bagian-jasa" data-jasa-panel class="flex items-center gap-3 pt-2 {{ !$jasaAktif ? 'hidden' : '' }}">
         <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-violet-50 text-violet-600 dark:bg-violet-900/30 dark:text-violet-300"><svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m14.5 4.5 5 5M3 21l3.5-1 13-13a2.12 2.12 0 0 0-3-3l-13 13L3 21ZM12 7l5 5"/></svg></span>
-        <div><h2 class="text-xl font-bold text-gray-900 dark:text-white">Tambahkan jasa sablon</h2><p class="text-sm text-gray-500 dark:text-gray-400">Tambahkan biaya sablon ke order yang sama; jasa tidak mengurangi stok kaos.</p></div>
+        <div><h2 class="text-xl font-bold text-gray-900 dark:text-white">Rincian jasa sablon</h2><p class="text-sm text-gray-500 dark:text-gray-400">Isi jasa yang dipesan. Untuk makloon, cukup catat deskripsi dan total biaya tanpa rincian baju.</p></div>
     </div>
 
     {{-- Form Tambah Jasa Sablon --}}
@@ -225,24 +237,26 @@
         <form action="{{ route('kasir.tambahJasaSablon') }}" method="POST" class="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
             @csrf
             <input type="hidden" name="include_jasa" value="1">
+            <input type="hidden" name="mode_pesanan" id="mode-pesanan-submit" value="{{ $modePesanan }}">
 
             <div>
-                <label for="nama_pelanggan_jasa" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Nama Pelanggan</label>
-                <input type="text" name="nama_pelanggan" id="nama_pelanggan_jasa" value="{{ old('nama_pelanggan', session('kasir_nama_pelanggan', '')) }}"
+                <label for="nama-pelanggan-input-jasa" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Nama Pelanggan</label>
+                <input type="text" name="nama_pelanggan" id="nama-pelanggan-input-jasa" value="{{ old('nama_pelanggan', session('kasir_nama_pelanggan', '')) }}"
                     class="w-full mt-1 rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white" placeholder="Nama yang sama dengan order barang" required>
             </div>
             <div>
-                <label for="jenis_jasa" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Jenis Jasa</label>
+                <label for="jenis_jasa" id="label-jenis-jasa" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Jenis Jasa</label>
                 <input type="text" name="jenis_jasa" id="jenis_jasa" value="{{ old('jenis_jasa') }}"
                     class="w-full mt-1 rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
                     placeholder="Contoh: Sablon Kaos, Sablon Hoodie" required>
             </div>
 
             <div>
-                <label for="harga" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Harga Satuan Jasa (Rp)</label>
+                <label for="harga" id="label-harga-jasa" class="block text-sm font-medium text-gray-700 dark:text-gray-300">Harga Satuan Jasa (Rp)</label>
                 <input type="number" name="harga" id="harga" min="1" value="{{ old('harga') }}"
                     class="w-full mt-1 rounded-md border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
                     required>
+                <p id="bantuan-harga-jasa" class="mt-1 text-xs text-gray-500 dark:text-gray-400">Harga per baju untuk layanan sablon.</p>
             </div>
 
             <div>
@@ -257,7 +271,7 @@
                     placeholder="dd/mm/yyyy" required>
             </div>
 
-            <div class="md:col-span-2 lg:col-span-3">
+            <div id="rincian-ukuran-jasa" class="md:col-span-2 lg:col-span-3 {{ $modePesanan === 'makloon' ? 'hidden' : '' }}">
                 <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
                     <div><label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Rincian ukuran dan jumlah</label><p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Untuk pesanan barang + jasa, jumlah jasa mencakup barang di keranjang dan isian barang saat ini. Jika hanya memesan jasa, isi jumlah ukuran di sini.</p></div>
                     <span class="rounded-full bg-violet-50 px-3 py-1 text-xs font-semibold text-violet-700 dark:bg-violet-900/30 dark:text-violet-300">Total: <span id="jumlah-jasa-total">{{ array_sum($jumlahUkuranJasaLama ?: []) }}</span> unit</span>
@@ -286,8 +300,8 @@
             </div>
 
             <div class="flex items-end lg:col-span-3">
-                <button type="submit" class="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-violet-600 px-4 py-3 font-bold text-white shadow-sm transition hover:bg-violet-700">
-                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg> Tambah Jasa
+                <button type="submit" id="tambah-jasa-button" class="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-violet-600 px-4 py-3 font-bold text-white shadow-sm transition hover:bg-violet-700">
+                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg><span>Tambah Jasa</span>
                 </button>
             </div>
         </form>
@@ -350,7 +364,7 @@
                         <th class="px-4 py-2">No</th>
                         <th class="px-4 py-2">Barang</th>
                         <th class="px-4 py-2">Jumlah</th>
-                        <th class="px-4 py-2">Harga Satuan</th>
+                        <th class="px-4 py-2">Harga / Biaya</th>
                         <th class="px-4 py-2">Subtotal</th>
                     </tr>
                 </thead>
@@ -360,8 +374,8 @@
                         @php $total += $item['subtotal']; @endphp
                         <tr class="bg-white dark:bg-gray-800">
                             <td class="px-4 py-2 align-top">{{ $index + 1 }}</td>
-                            <td class="px-4 py-2 align-top"><span class="font-semibold">{{ $item['nama'] }}</span><span class="mt-1 block text-xs {{ !empty($item['is_jasa']) ? 'text-violet-600' : 'text-gray-400' }}">{{ !empty($item['is_jasa']) ? 'Jasa sablon' : 'Barang dari stok' }} · {{ $item['ukuran'] ?? '-' }} ({{ ucfirst($item['kategori_ukuran'] ?? '-') }})</span></td>
-                            <td class="px-4 py-2 align-top">{{ $item['jumlah'] }}</td>
+                            <td class="px-4 py-2 align-top"><span class="font-semibold">{{ $item['nama'] }}</span><span class="mt-1 block text-xs {{ !empty($item['is_jasa']) ? 'text-violet-600' : 'text-gray-400' }}">{{ !empty($item['is_makloon']) ? 'Makloon sablon · baju dibawa pelanggan' : (!empty($item['is_jasa']) ? 'Jasa sablon · '.$item['ukuran'].' ('.ucfirst($item['kategori_ukuran']).')' : 'Barang dari stok · '.$item['ukuran'].' ('.ucfirst($item['kategori_ukuran']).')') }}</span></td>
+                            <td class="px-4 py-2 align-top">{{ !empty($item['is_makloon']) ? '1 layanan' : $item['jumlah'] }}</td>
                             <td class="px-4 py-2 align-top">Rp{{ number_format($item['harga']) }}</td>
                             @php
                                 $subtotalBersih = $item['subtotal'];
@@ -555,6 +569,7 @@
     const jumlahInput = document.getElementById('jumlah-barang');
     const totalHargaInput = document.getElementById('total_harga');
     const tintaSelect = document.getElementById('kd_tinta');
+    const tintaField = document.getElementById('jenis-tinta-field');
     const customVariantSelects = Array.from(document.querySelectorAll('select[name^="custom_variants["]'));
     const diskonInput = document.getElementById('diskon');
     const dpInput = document.getElementById('dp');
@@ -699,13 +714,22 @@
     // Perbarui jumlah dan estimasi berdasarkan seluruh ukuran yang diisi.
     const jumlahUkuranInputs = Array.from(document.querySelectorAll('.jumlah-ukuran'));
     const jumlahUkuranTotal = document.getElementById('jumlah-ukuran-total');
-    const jasaToggle = document.getElementById('aktifkan-jasa');
+    const modePesananRadios = Array.from(document.querySelectorAll('input[name="mode_pesanan_ui"]'));
+    const barangInputPanels = Array.from(document.querySelectorAll('[data-kasir-panel="barang-input"]'));
+    const formBarang = document.querySelector('form[action="{{ route('kasir.tambah') }}"]');
     const jasaPanelElements = Array.from(document.querySelectorAll('[data-jasa-panel]'));
     const jasaForm = document.querySelector('form[action="{{ route('kasir.tambahJasaSablon') }}"]');
     const includeJasaBarangInput = document.getElementById('include-jasa-barang');
-    const labelToggleJasa = document.getElementById('label-toggle-jasa');
-    const toggleJasaTrack = document.getElementById('toggle-jasa-track');
-    const toggleJasaKnob = document.getElementById('toggle-jasa-knob');
+    const modePesananBarangInput = document.getElementById('mode-pesanan-barang');
+    const modePesananSubmit = document.getElementById('mode-pesanan-submit');
+    const rincianUkuranJasa = document.getElementById('rincian-ukuran-jasa');
+    const labelHargaJasa = document.getElementById('label-harga-jasa');
+    const bantuanHargaJasa = document.getElementById('bantuan-harga-jasa');
+    const labelJenisJasa = document.getElementById('label-jenis-jasa');
+    const namaPelangganJasa = document.getElementById('nama-pelanggan-input-jasa');
+    const jenisJasaInput = document.getElementById('jenis_jasa');
+    const tambahJasaButton = document.querySelector('#tambah-jasa-button span');
+    let currentOrderMode = @json($modePesanan);
     const jumlahJasaTertunda = @json($jumlahUkuranJasaTertunda);
     function hitungJumlahUkuran() {
         const total = jumlahUkuranInputs.reduce((sum, input) => sum + (parseInt(input.value, 10) || 0), 0);
@@ -723,7 +747,9 @@
     const dpJasaPersenInput = document.getElementById('dp_jasa_persen');
     let dpJasaMode = @json(old('dp') !== null && old('dp') !== '' ? 'rupiah' : 'persen');
     function updateDpJasa() {
-        const jumlah = jumlahUkuranJasaInputs.reduce((sum, input) => sum + (parseInt(input.value, 10) || 0), 0);
+        const jumlah = currentOrderMode === 'makloon'
+            ? 1
+            : jumlahUkuranJasaInputs.reduce((sum, input) => sum + (parseInt(input.value, 10) || 0), 0);
         const totalJasa = jumlah * (Number(hargaJasaInput?.value) || 0);
         let dpNominal = Number(dpJasaInput?.value) || 0;
         if (dpJasaMode === 'persen') {
@@ -747,7 +773,7 @@
         updateDpJasa();
     }
     function syncJasaSizes() {
-        if (!jasaToggle?.checked) return;
+        if (currentOrderMode !== 'barang_sablon') return;
         const jumlahBarangBaru = {};
         jumlahUkuranInputs.forEach(input => {
             const key = input.dataset.sizeKey;
@@ -769,19 +795,55 @@
         });
         hitungJumlahUkuranJasa();
     }
-    function setJasaAktif(aktif) {
-        jasaPanelElements.forEach(panel => panel.classList.toggle('hidden', !aktif));
-        if (includeJasaBarangInput) includeJasaBarangInput.value = aktif ? '1' : '0';
-        if (labelToggleJasa) labelToggleJasa.textContent = aktif ? 'On' : 'Off';
-        if (toggleJasaTrack) {
-            toggleJasaTrack.style.backgroundColor = aktif ? '#7c3aed' : '#cbd5e1';
-            toggleJasaTrack.style.borderColor = aktif ? '#6d28d9' : '#94a3b8';
-        }
-        if (toggleJasaKnob) toggleJasaKnob.style.transform = aktif ? 'translateX(24px)' : 'translateX(0)';
-        jasaForm?.querySelectorAll('input, select, textarea, button').forEach(control => {
-            if (control.type !== 'hidden') control.disabled = !aktif;
+    function setModePesanan(mode) {
+        currentOrderMode = mode;
+        const makloon = mode === 'makloon';
+        const barangSablon = mode === 'barang_sablon';
+        const jasaAktif = barangSablon || makloon;
+
+        barangInputPanels.forEach(panel => panel.classList.toggle('hidden', makloon));
+        formBarang?.querySelectorAll('input, select, textarea, button').forEach(control => {
+            control.disabled = makloon;
         });
-        if (aktif) syncJasaSizes();
+        jasaPanelElements.forEach(panel => panel.classList.toggle('hidden', !jasaAktif));
+        if (rincianUkuranJasa) rincianUkuranJasa.classList.toggle('hidden', makloon);
+        if (modePesananSubmit) modePesananSubmit.value = mode;
+        if (modePesananBarangInput) modePesananBarangInput.value = mode;
+        if (includeJasaBarangInput) includeJasaBarangInput.value = barangSablon ? '1' : '0';
+        modePesananRadios.forEach(radio => { radio.checked = radio.value === mode; });
+
+        if (tintaField) tintaField.classList.toggle('hidden', !barangSablon);
+        if (tintaSelect) {
+            tintaSelect.disabled = !barangSablon;
+            tintaSelect.required = barangSablon;
+            if (!barangSablon) tintaSelect.value = '';
+        }
+        jasaForm?.querySelectorAll('input, select, textarea, button').forEach(control => {
+            if (control.type !== 'hidden') control.disabled = !jasaAktif;
+        });
+        jumlahUkuranJasaInputs.forEach(input => {
+            input.disabled = !jasaAktif || makloon;
+        });
+
+        if (labelHargaJasa) labelHargaJasa.textContent = makloon ? 'Total Biaya Makloon (Rp)' : 'Harga Satuan Jasa (Rp)';
+        if (bantuanHargaJasa) bantuanHargaJasa.textContent = makloon
+            ? 'Masukkan total biaya sablon untuk seluruh baju yang dibawa pelanggan.'
+            : 'Harga per baju untuk layanan sablon.';
+        if (labelJenisJasa) labelJenisJasa.textContent = makloon ? 'Deskripsi Layanan Makloon' : 'Jenis Jasa';
+        if (hargaJasaInput) hargaJasaInput.placeholder = makloon ? 'Total biaya makloon' : 'Harga per baju';
+        if (namaPelangganJasa) namaPelangganJasa.placeholder = makloon ? 'Nama pelanggan' : 'Nama yang sama dengan order barang';
+        if (jenisJasaInput) jenisJasaInput.placeholder = makloon ? 'Contoh: Makloon sablon plastisol' : 'Contoh: Sablon Kaos, Sablon Hoodie';
+        if (tambahJasaButton) tambahJasaButton.textContent = makloon ? 'Tambah Makloon ke Keranjang' : 'Tambah Jasa';
+        if (jumlahJasaInput) jumlahJasaInput.value = makloon ? 1 : '';
+        if (makloon) {
+            jumlahUkuranJasaInputs.forEach(input => {
+                input.readOnly = false;
+                input.classList.remove('bg-gray-100', 'dark:bg-gray-700');
+            });
+        }
+        if (barangSablon) syncJasaSizes();
+        updateTotalHarga();
+        updateDpJasa();
     }
     jumlahUkuranJasaInputs.forEach(input => input.addEventListener('input', hitungJumlahUkuranJasa));
     if (hargaJasaInput) hargaJasaInput.addEventListener('input', updateDpJasa);
@@ -793,8 +855,8 @@
             input.setCustomValidity('DP harus berada di antara 60% dan 100% sesuai SOP.');
         });
     });
-    if (jasaToggle) jasaToggle.addEventListener('change', () => setJasaAktif(jasaToggle.checked));
-    setJasaAktif(Boolean(jasaToggle?.checked));
+    modePesananRadios.forEach(radio => radio.addEventListener('change', () => setModePesanan(radio.value)));
+    setModePesanan(currentOrderMode);
     hitungJumlahUkuranJasa();
 
     // Event listener

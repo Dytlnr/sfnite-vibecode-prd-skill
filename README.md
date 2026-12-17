@@ -325,4 +325,21 @@ php artisan serve
 
 Pastikan penyimpanan Laravel telah dikonfigurasi untuk fitur unggah bukti. Jangan memasukkan kredensial, kata sandi, atau bukti transaksi pelanggan ke repositori.
 
+### 14. UX Skill, Website, dan Isi Repository
+
+Website prototipe: [https://sfinate.umadev.online](https://sfinate.umadev.online).
+
+Repository ini memuat PRD, kriteria penerimaan, panduan coding AI, spesifikasi UX, serta source code PHP/Laravel. Skema dan perubahan database tersedia pada `database/migrations/`, sedangkan data awal tersedia pada `database/seeders/`.
+
+Dokumen pendukung:
+
+- [AGENTS.md](AGENTS.md) — instruksi kerja dan aturan implementasi untuk coding agent.
+- [ACCEPTANCE-CRITERIA.md](ACCEPTANCE-CRITERIA.md) — kriteria penerimaan fungsi.
+- [DESIGN-SYSTEM.md](DESIGN-SYSTEM.md) — fondasi visual dan pola komponen yang digunakan.
+- [INTERACTION-SPEC.md](INTERACTION-SPEC.md) — perilaku kontrol, formulir, feedback, dan alur interaksi.
+- [UX-SPEC.md](UX-SPEC.md) — pengguna, kebutuhan, dan alur utama.
+- [COMPARISON.md](COMPARISON.md) — perbandingan isi repo PRD-only dan repo PRD + UX Skill.
+
+Repo pembanding PRD-only: [sfnite-vibecode-prd-only](https://github.com/Dytlnr/sfnite-vibecode-prd-only).
+
 **End of PRD v2.0**

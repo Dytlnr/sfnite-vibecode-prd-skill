@@ -32,7 +32,9 @@ class BarangMasukController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'barang_id'      => 'required|integer|exists:barangs,id',
+            'barang_id'      => 'nullable|integer|exists:barangs,id',
+            'nama_barang'    => 'required|string|max:255',
+            'satuan_baru'    => 'nullable|in:meter,gulung,kg',
             'jenis_penerimaan' => 'required|in:pembelian,produksi',
             'jumlah'         => 'required|integer|min:1',
             'harga_modal'    => 'nullable|numeric|min:0',
@@ -42,7 +44,29 @@ class BarangMasukController extends Controller
         ]);
 
         DB::transaction(function () use ($validated) {
-            $barang = Barang::whereKey($validated['barang_id'])->lockForUpdate()->firstOrFail();
+            if (!empty($validated['barang_id'])) {
+                $barang = Barang::whereKey($validated['barang_id'])->lockForUpdate()->firstOrFail();
+            } else {
+                $satuanBaru = $validated['satuan_baru'] ?? 'meter';
+                $barang = Barang::where('nama_barang', $validated['nama_barang'])
+                    ->where('jenis_kaos', 'Kain')
+                    ->where('satuan', $satuanBaru)
+                    ->lockForUpdate()
+                    ->first();
+
+                if (!$barang) {
+                    $barang = Barang::create([
+                        'kode_barang' => 'KAIN-' . strtoupper(\Illuminate\Support\Str::random(8)),
+                        'nama_barang' => $validated['nama_barang'],
+                        'jenis_kaos' => 'Kain',
+                        'satuan' => $satuanBaru,
+                        'stok' => 0,
+                        'harga_satuan' => 0,
+                        'harga_jual' => 0,
+                        'harga_modal' => $validated['harga_modal'] ?? null,
+                    ]);
+                }
+            }
 
             $barangMasuk = BarangMasuk::create([
                 'barang_id' => $barang->id,

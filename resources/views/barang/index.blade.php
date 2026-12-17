@@ -55,7 +55,7 @@
         <div class="flex flex-col gap-4 border-b border-gray-100 px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6 dark:border-gray-700">
             <div>
                 <h2 class="text-lg font-bold text-gray-900 dark:text-white">Daftar Barang</h2>
-                <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Stok lima atau kurang akan otomatis diberi peringatan.</p>
+                <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Peringatan muncul saat stok satuan biasa tersisa 5 atau kurang, atau gulungan tersisa 1.</p>
             </div>
             <form action="{{ route('barang.index') }}" method="GET" class="flex w-full gap-2 sm:w-auto">
                 <div class="relative flex-1 sm:w-72">
@@ -84,10 +84,12 @@
                     @forelse($barangs as $barang)
                         @php
                             $stok = (int) $barang->stok;
-                            $status = $stok <= 0 ? 'Habis' : ($stok <= 5 ? 'Menipis' : 'Tersedia');
+                            $batasStokMenipis = $barang->satuan->batasStokMenipis();
+                            $menipis = $stok > 0 && $stok <= $batasStokMenipis;
+                            $status = $stok <= 0 ? 'Habis' : ($menipis ? 'Menipis' : 'Tersedia');
                             $statusClass = $stok <= 0
                                 ? 'bg-red-50 text-red-700 dark:bg-red-900/25 dark:text-red-300'
-                                : ($stok <= 5
+                                : ($menipis
                                     ? 'bg-amber-50 text-amber-700 dark:bg-amber-900/25 dark:text-amber-300'
                                     : 'bg-emerald-50 text-emerald-700 dark:bg-emerald-900/25 dark:text-emerald-300');
                         @endphp

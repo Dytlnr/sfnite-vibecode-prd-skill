@@ -35,7 +35,7 @@ Route::get('/dashboard', function () {
         'unpaid_total' => Orderan::where('status_bayar', 'belum')->sum('harga_total'),
         'items_total' => Barang::count(),
         'stock_total' => Barang::sum('stok'),
-        'low_stock_total' => Barang::where('stok', '<=', 5)->count(),
+        'low_stock_total' => Barang::stokMenipis()->count(),
         'members_total' => Member::count(),
     ];
 
@@ -43,7 +43,7 @@ Route::get('/dashboard', function () {
         ->limit(5)
         ->get(['id', 'kode_order', 'nama_pelanggan', 'harga_total', 'status_bayar', 'tanggal', 'created_at']);
 
-    $lowStockItems = Barang::where('stok', '<=', 5)
+    $lowStockItems = Barang::stokMenipis()
         ->orderBy('stok')
         ->limit(5)
         ->get(['id', 'kode_barang', 'nama_barang', 'stok', 'satuan', 'lokasi']);

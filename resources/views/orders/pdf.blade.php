@@ -141,19 +141,22 @@
                     $hargaCustom = (float) collect($varianCustom)->sum('harga');
                     $subtotalBarang = (float) ($detail->subtotal_kotor ?: (($detail->harga_satuan + $hargaTinta + $hargaWarna + $hargaCustom) * $detail->jumlah));
                     $hargaPerItem = $detail->jumlah > 0 ? $subtotalBarang / $detail->jumlah : 0;
-                    $jenisLayanan = $detail->nama_produk || !$detail->barang
-                        ? 'Jasa sablon'
-                        : (($hargaTinta + $hargaWarna + (float) ($detail->jasa_sablon ?? 0)) > 0 ? 'Barang + jasa sablon' : 'Barang dari stok');
+                    $isMakloon = (bool) $detail->nama_produk && !$detail->kd_size_dewasa && !$detail->kd_size_anak && $detail->barang?->jenis_kaos === 'Jasa';
+                    $jenisLayanan = $isMakloon
+                        ? 'Makloon sablon saja'
+                        : ($detail->nama_produk || !$detail->barang
+                            ? 'Jasa sablon'
+                            : (($hargaTinta + $hargaWarna + (float) ($detail->jasa_sablon ?? 0)) > 0 ? 'Barang + jasa sablon' : 'Barang dari stok'));
                     $totalOrder += $subtotalBarang;
                 @endphp
                 <tr>
                     <td class="center">{{ $no++ }}</td>
                     <td>
                         <strong>{{ $detail->nama_produk ?: ($detail->barang->nama_barang ?? '-') }}</strong><br>
-                        <small>Jenis layanan: {{ $jenisLayanan }} · {{ $detail->barang->jenis_kaos ?? 'Pesanan khusus' }} · Ukuran {{ $detail->sizeDewasa->nama ?? $detail->sizeAnak->nama ?? '-' }} ({{ $detail->sizeDewasa ? 'Dewasa' : ($detail->sizeAnak ? 'Anak' : '-') }})@if($detail->gramasi?->nama) · Gramasi {{ $detail->gramasi->nama }}@endif @if($detail->cotton?->nama) · Cotton {{ $detail->cotton->nama }}@endif @if($detail->tinta?->nama) · Tinta {{ $detail->tinta->nama }}@endif @if($namaWarna) · Warna {{ $namaWarna }}@endif</small>
+                        <small>Jenis layanan: {{ $jenisLayanan }}@if($isMakloon) · Baju dibawa pelanggan; jumlah baju tidak dicatat.@else · {{ $detail->barang->jenis_kaos ?? 'Pesanan khusus' }} · Ukuran {{ $detail->sizeDewasa->nama ?? $detail->sizeAnak->nama ?? '-' }} ({{ $detail->sizeDewasa ? 'Dewasa' : ($detail->sizeAnak ? 'Anak' : '-') }})@if($detail->gramasi?->nama) · Gramasi {{ $detail->gramasi->nama }}@endif @if($detail->cotton?->nama) · Cotton {{ $detail->cotton->nama }}@endif @if($detail->tinta?->nama) · Tinta {{ $detail->tinta->nama }}@endif @if($namaWarna) · Warna {{ $namaWarna }}@endif @endif</small>
                         @foreach($varianCustom as $varian)<br><small>{{ $varian['category_name'] }}: {{ $varian['variant_name'] }}</small>@endforeach
                     </td>
-                    <td class="center">{{ $detail->jumlah }}</td>
+                    <td class="center">{{ $isMakloon ? '1 layanan' : $detail->jumlah }}</td>
                     <td class="right">Rp{{ number_format($hargaPerItem, 0, ',', '.') }}</td>
                     <td class="right">Rp{{ number_format($subtotalBarang, 0, ',', '.') }}</td>
                 </tr>

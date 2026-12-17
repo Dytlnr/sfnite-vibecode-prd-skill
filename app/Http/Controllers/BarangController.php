@@ -32,7 +32,7 @@ class BarangController extends Controller
         $ringkasan = [
             'jenis_barang' => Barang::where($barangFisik)->count(),
             'total_stok' => Barang::where($barangFisik)->sum('stok'),
-            'stok_menipis' => Barang::where($barangFisik)->whereBetween('stok', [1, 5])->count(),
+            'stok_menipis' => Barang::where($barangFisik)->where('stok', '>', 0)->stokMenipis()->count(),
             'stok_habis' => Barang::where($barangFisik)->where('stok', '<=', 0)->count(),
         ];
 

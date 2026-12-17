@@ -23,11 +23,18 @@
         $hargaPerItem = $hargaDasar + $hargaTinta + $hargaWarna + $hargaCustom;
         $subtotal = (float) ($detail->subtotal_kotor ?: ($hargaPerItem * $jumlah));
         $hargaPerItem = $jumlah > 0 ? $subtotal / $jumlah : 0;
-        $jenisLayanan = $detail->nama_produk || !$detail->barang
-            ? 'Jasa sablon'
-            : (($hargaTinta + $hargaWarna + (float) ($detail->jasa_sablon ?? 0)) > 0 ? 'Barang + jasa sablon' : 'Barang dari stok');
+        $isMakloon = (bool) $detail->nama_produk && !$detail->kd_size_dewasa && !$detail->kd_size_anak && $detail->barang?->jenis_kaos === 'Jasa';
+        if ($isMakloon) {
+            $jenisLayanan = 'Makloon sablon saja';
+        } elseif ($detail->nama_produk || !$detail->barang) {
+            $jenisLayanan = 'Jasa sablon';
+        } else {
+            $jenisLayanan = ($hargaTinta + $hargaWarna + (float) ($detail->jasa_sablon ?? 0)) > 0
+                ? 'Barang + jasa sablon'
+                : 'Barang dari stok';
+        }
         $totalOrder += $subtotal;
-        $rincian[] = compact('detail', 'hargaDasar', 'hargaTinta', 'hargaWarna', 'hargaCustom', 'varianCustom', 'hargaPerItem', 'jumlah', 'subtotal', 'jenisLayanan', 'namaWarna');
+        $rincian[] = compact('detail', 'hargaDasar', 'hargaTinta', 'hargaWarna', 'hargaCustom', 'varianCustom', 'hargaPerItem', 'jumlah', 'subtotal', 'jenisLayanan', 'namaWarna', 'isMakloon');
     }
 
     $diskon = (float) ($order->diskon ?? 0);
@@ -82,7 +89,7 @@
             <div class="overflow-hidden rounded-xl border border-gray-200">
                 <div class="overflow-x-auto"><table class="w-full min-w-[680px] text-sm"><thead class="bg-slate-900 text-left text-xs uppercase tracking-wider text-white"><tr><th class="w-14 px-4 py-3 text-center">No</th><th class="px-4 py-3">Item & Detail</th><th class="w-20 px-4 py-3 text-center">Qty</th><th class="w-32 px-4 py-3 text-right">Harga</th><th class="w-36 px-4 py-3 text-right">Subtotal</th></tr></thead><tbody class="divide-y divide-gray-100">
                     @forelse($rincian as $index => $row)
-                        <tr><td class="px-4 py-4 text-center text-slate-400">{{ $index + 1 }}</td><td class="px-4 py-4"><p class="font-bold text-slate-900">{{ $row['detail']->nama_produk ?: ($row['detail']->barang->nama_barang ?? 'Jasa Sablon') }}</p><p class="mt-1 text-xs font-semibold text-indigo-600">Jenis layanan: {{ $row['jenisLayanan'] }}</p><p class="mt-1 text-xs text-slate-500">{{ $row['detail']->barang->jenis_kaos ?? 'Pesanan khusus' }} · Ukuran {{ $row['detail']->sizeDewasa->nama ?? $row['detail']->sizeAnak->nama ?? '-' }} ({{ $row['detail']->sizeDewasa ? 'Dewasa' : ($row['detail']->sizeAnak ? 'Anak' : '-') }})@if($row['detail']->gramasi?->nama) · Gramasi {{ $row['detail']->gramasi->nama }}@endif @if($row['detail']->cotton?->nama) · Cotton {{ $row['detail']->cotton->nama }}@endif @if($row['detail']->tinta?->nama) · Tinta {{ $row['detail']->tinta->nama }}@endif @if(count($row['namaWarna'])) · Warna {{ implode(', ', $row['namaWarna']) }}@endif @if($row['hargaTinta'] + $row['hargaWarna'] + $row['hargaCustom'] > 0) · Tambahan {{ $rupiah($row['hargaTinta'] + $row['hargaWarna'] + $row['hargaCustom']) }}/item @endif</p>@foreach($row['varianCustom'] as $varian)<p class="mt-1 text-xs text-slate-500">{{ $varian['category_name'] }}: {{ $varian['variant_name'] }}</p>@endforeach</td><td class="px-4 py-4 text-center font-semibold">{{ $row['jumlah'] }}</td><td class="px-4 py-4 text-right">{{ $rupiah($row['hargaPerItem']) }}</td><td class="px-4 py-4 text-right font-bold text-slate-900">{{ $rupiah($row['subtotal']) }}</td></tr>
+                        <tr><td class="px-4 py-4 text-center text-slate-400">{{ $index + 1 }}</td><td class="px-4 py-4"><p class="font-bold text-slate-900">{{ $row['detail']->nama_produk ?: ($row['detail']->barang->nama_barang ?? 'Jasa Sablon') }}</p><p class="mt-1 text-xs font-semibold text-indigo-600">Jenis layanan: {{ $row['jenisLayanan'] }}</p><p class="mt-1 text-xs text-slate-500">@if($row['isMakloon'])Baju dibawa pelanggan; jumlah baju tidak dicatat.@else{{ $row['detail']->barang->jenis_kaos ?? 'Pesanan khusus' }} · Ukuran {{ $row['detail']->sizeDewasa->nama ?? $row['detail']->sizeAnak->nama ?? '-' }} ({{ $row['detail']->sizeDewasa ? 'Dewasa' : ($row['detail']->sizeAnak ? 'Anak' : '-') }})@if($row['detail']->gramasi?->nama) · Gramasi {{ $row['detail']->gramasi->nama }}@endif @if($row['detail']->cotton?->nama) · Cotton {{ $row['detail']->cotton->nama }}@endif @if($row['detail']->tinta?->nama) · Tinta {{ $row['detail']->tinta->nama }}@endif @if(count($row['namaWarna'])) · Warna {{ implode(', ', $row['namaWarna']) }}@endif @if($row['hargaTinta'] + $row['hargaWarna'] + $row['hargaCustom'] > 0) · Tambahan {{ $rupiah($row['hargaTinta'] + $row['hargaWarna'] + $row['hargaCustom']) }}/item @endif @endif</p>@foreach($row['varianCustom'] as $varian)<p class="mt-1 text-xs text-slate-500">{{ $varian['category_name'] }}: {{ $varian['variant_name'] }}</p>@endforeach</td><td class="px-4 py-4 text-center font-semibold">{{ $row['isMakloon'] ? '1 layanan' : $row['jumlah'] }}</td><td class="px-4 py-4 text-right">{{ $rupiah($row['hargaPerItem']) }}</td><td class="px-4 py-4 text-right font-bold text-slate-900">{{ $rupiah($row['subtotal']) }}</td></tr>
                     @empty<tr><td colspan="5" class="px-4 py-10 text-center text-slate-400">Tidak ada rincian item.</td></tr>@endforelse
                 </tbody></table></div>
             </div>

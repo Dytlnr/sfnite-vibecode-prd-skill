@@ -14,6 +14,22 @@
         harga_diskon: @js(old('harga_diskon', '')), harga_satuan: @js(old('harga_satuan', ''))
     },
     rupiah(value) { return 'Rp' + new Intl.NumberFormat('id-ID').format(Number(value) || 0) },
+    formatNominal(value) {
+        const digits = String(value ?? '').replace(/\D/g, '');
+        return digits ? new Intl.NumberFormat('id-ID').format(Number(digits)) : '';
+    },
+    setNominal(field, event) {
+        const input = event.target;
+        const cursor = input.selectionStart ?? input.value.length;
+        const digitsBeforeCursor = input.value.slice(0, cursor).replace(/\D/g, '').length;
+        const digits = input.value.replace(/\D/g, '');
+        this.form[field] = digits;
+        input.value = this.formatNominal(digits);
+        const cursorValue = digits.slice(0, digitsBeforeCursor);
+        const nextCursor = cursorValue ? this.formatNominal(cursorValue).length : 0;
+        requestAnimationFrame(() => input.setSelectionRange(nextCursor, nextCursor));
+        this.hitungHargaSatuan();
+    },
     hitungHargaSatuan() {
         this.form.harga_satuan = Math.max((Number(this.form.harga_jual) || 0) - (Number(this.form.harga_diskon) || 0), 0);
     },
@@ -65,7 +81,7 @@
                     </div>
                     <div class="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
                         @foreach([['harga_modal','Harga dasar',false],['harga_jual','Harga jual',true],['harga_diskon','Harga diskon',false],['harga_satuan','Harga satuan',false]] as [$field,$label,$required])
-                            <div><label for="{{ $field }}" class="block text-sm font-semibold text-gray-700 dark:text-gray-200">{{ $label }} @if($required)<span class="text-rose-500">*</span>@endif</label><div class="relative mt-2"><span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-sm font-semibold text-gray-400">Rp</span><input type="number" name="{{ $field }}" id="{{ $field }}" min="0" x-model="form.{{ $field }}" @if(in_array($field, ['harga_jual', 'harga_diskon'])) @input="hitungHargaSatuan()" @endif @if($field === 'harga_satuan') readonly class="block w-full rounded-xl border-gray-300 bg-gray-50 py-3 pl-10 shadow-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white" @else class="block w-full rounded-xl border-gray-300 py-3 pl-10 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 dark:border-gray-600 dark:bg-gray-900 dark:text-white" @endif @if($required) required @endif></div>@if($field === 'harga_satuan')<p class="mt-2 text-xs text-gray-500 dark:text-gray-400">Otomatis dihitung: harga jual dikurangi harga diskon.</p>@endif<x-input-error :messages="$errors->get($field)" class="mt-2" /></div>
+                            <div><label for="{{ $field }}" class="block text-sm font-semibold text-gray-700 dark:text-gray-200">{{ $label }} @if($required)<span class="text-rose-500">*</span>@endif</label><div class="relative mt-2"><span class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-sm font-semibold text-gray-400">Rp</span><input type="text" inputmode="numeric" id="{{ $field }}" :value="formatNominal(form.{{ $field }})" @input="setNominal('{{ $field }}', $event)" @if($field === 'harga_satuan') readonly class="block w-full rounded-xl border-gray-300 bg-gray-50 py-3 pl-10 shadow-sm dark:border-gray-600 dark:bg-gray-700 dark:text-white" @else class="block w-full rounded-xl border-gray-300 py-3 pl-10 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 dark:border-gray-600 dark:bg-gray-900 dark:text-white" @endif @if($required) required @endif><input type="hidden" name="{{ $field }}" :value="form.{{ $field }}"></div>@if($field === 'harga_satuan')<p class="mt-2 text-xs text-gray-500 dark:text-gray-400">Otomatis dihitung: harga jual dikurangi harga diskon.</p>@endif<x-input-error :messages="$errors->get($field)" class="mt-2" /></div>
                         @endforeach
                     </div>
                 </div>
